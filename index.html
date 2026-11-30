@@ -421,7 +421,9 @@ const COMPLIANCE = [
   { dim:'Food quantity and duration', verdict:'MEETS', note:'14 days is the NSW Health target. 96,418 kcal = 98% of household need.' },
   { dim:'Food quality / micronutrients', verdict:'PARTIAL', note:'No fresh produce for a fortnight. Vitamin C rests on tinned fruit and veg. A multivitamin is the cheap hedge.' },
   { dim:'Drinking water', verdict:'MEETS', note:'192 L against the NSW Health figure of 168 L (3 L/person/day) — 114%.' },
-  { dim:'Hygiene water', verdict:'BELOW', note:'1.6 L/day is deliberate austerity, well under the WHO/Sphere 15 L/person/day basic service. Fails if anyone gets gastro.' },
+  { dim:'Drinking water against a water-outage standard', verdict:'BELOW', note:'SA Water — written for water outages rather than disasters — gives 4–5 L/person/day for drinking, cooking and hygiene: 252 L for a fortnight. You have 192 L, so 76% of that. Against the NSW Health drinking figure alone you are at 114%.' },
+  { dim:'Hygiene water', verdict:'BELOW', note:'1.6 L/day is deliberate austerity. The 15 L/person/day basic service level is from the Sphere humanitarian standards, not from WHO — WHO publishes no consumer storage figure. Fails if anyone gets gastro.' },
+  { dim:'Food safety once the power is off', verdict:'MEETS', note:'The plan assumes no refrigeration at all, so nothing depends on the fridge. Fridge food is safe about 4 h and freezer about 24 h (NSW Food Authority); eat those first.' },
   { dim:'Radio, torch, first aid, cash, can opener, phone charging', verdict:'MEETS', note:'All present, all on the NSW SES kit list.' },
   { dim:'Sanitation without mains water', verdict:'MEETS', note:'Lidded bucket, heavy-duty bags, toilet paper, wipes, soap, sanitiser.' },
   { dim:'Medications for 5 days + prescriptions', verdict:'UNCONFIRMED', note:'The NSW SES list is explicit about this and about an esky + ice bricks for medicines needing to stay cool. Nothing in this plan records a single regular medicine.' },
@@ -481,26 +483,33 @@ standard. That said, three of its recommendations catch genuine weaknesses the o
 </div>`;
 
 // ---- resources ----
-// The Spydus catalogue ignores query-string searches (verified: identical response
-// for real and nonsense terms), so link the catalogue itself and let Booko take the title.
-const CATALOGUE = '';
-const BOOKO = q => 'https://booko.com.au/search?q=' + encodeURIComponent(q);
+// Library catalogue search is omitted from this build: the URL pattern belongs to a
+// specific regional library network and would identify the household.
+const SEARCH = q => '';
+const BOOKO = q => 'https://booko.au/search?q=' + encodeURIComponent(q);
 
 const RESOURCE_GROUPS = [
  { title:'Official guidance — start here', items:[
-   { t:'NSW SES — Put together an emergency kit', d:'The primary list this plan is audited against. Explicit about 5 days of medications and prescriptions.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-kit' },
-   { t:'NSW SES — Electricity, gas and water safety', d:'The page that actually matches this scenario: no power, no gas, no running water.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/electricity-gas-and-water-safety' },
-   { t:'NSW SES — Emergency planning checklists', d:'Printable checklists by hazard type.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-planning-checklists' },
-   { t:'NSW SES — Emergency kit checklist (PDF)', d:'One-page printable version of the kit list.', u:'https://www.ses.nsw.gov.au/sites/default/files/2024-06/NSW-SES_Emergency-Kit-Checklist.pdf' },
-   { t:'NSW Health — Emergency pantry list', d:'The 14-day at-home framing and the 3 L per person per day water figure.', u:'https://www.health.nsw.gov.au/emergency_preparedness/planning/Pages/emergency-pantry-list.aspx' },
-   { t:'Food Authority NSW', d:'Food safety when refrigeration fails.', u:'https://www.foodauthority.nsw.gov.au/' },
-   { t:'Australian Red Cross — Prepare', d:'RediPlan and household emergency planning, written for Australian conditions.', u:'https://www.redcross.org.au/prepare' },
-   { t:'Ready.gov — Power outages', d:'The best single page on blackout specifically, from FEMA. US-centric but the mechanics are identical.', u:'https://www.ready.gov/power-outages' },
-   { t:'Ready.gov — Water', d:'Water quantity, storage and treatment basics.', u:'https://www.ready.gov/water' },
-   { t:'EPA — Emergency disinfection of drinking water', d:'The authoritative dosing instructions if you ever have to treat water yourself. Read before you need it.', u:'https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water' },
-   { t:'WHO — Drinking-water fact sheet', d:'The international standard behind the 15 L/person/day figure.', u:'https://www.who.int/news-room/fact-sheets/detail/drinking-water' },
-   { t:'UK Government — Preparing for emergencies', d:'The three-day baseline campaign, for contrast with the Australian 14-day target.', u:'https://www.gov.uk/government/publications/preparing-for-emergencies' },
-   { t:'Get Ready Queensland', d:'The best-designed Australian household preparedness site.', u:'https://www.getready.qld.gov.au/' },
+   { t:'NSW SES — Put together an emergency kit', d:'The primary list this plan is audited against. Explicit about 5 days of medications and prescriptions, and has a dedicated "in case of power outage" block.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-kit' },
+   { t:'NSW SES — Electricity, gas and water safety', d:'The single most on-topic Australian page for this scenario: power, gas, water and sewage outage prep. Stay 8 m (2 car lengths) from fallen lines.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/electricity-gas-and-water-safety' },
+   { t:'NSW SES — Emergency planning checklists', d:'Printable checklists by hazard.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-planning-checklists' },
+   { t:'NSW SES — Emergency kit checklist (PDF)', d:'One-page printable version.', u:'https://www.ses.nsw.gov.au/sites/default/files/2024-06/NSW-SES_Emergency-Kit-Checklist.pdf' },
+   { t:'NSW Health — Emergency pantry list', d:'The source of the 14-day target: "confined at home for up to 14 days", and 3 litres per person per day.', u:'https://www.health.nsw.gov.au/emergency_preparedness/planning/Pages/emergency-pantry-list.aspx' },
+   { t:'NSW Food Authority — Food safety in power cuts and emergencies', d:'The best Australian page on this. Fridge food is safe about 4 hours, freezer about 24, discard anything above 4 °C. Read it before the power goes.', u:'https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/flood-fire-power-cut-emergencies' },
+   { t:'NSW Health — What to do in a boil water alert', d:'Rolling boil, cooling and storage, plus bleach dosing: 2 drops per litre, 4 if cloudy, stand 30 minutes. The page to have open if town water returns doubtful.', u:'https://www.health.nsw.gov.au/environment/water/Pages/bwa-what-to-do.aspx' },
+   { t:'Essential Energy — Outage tips', d:'The distributor\'s own outage page. Notes that households on an electric water pump must store water while the power is off. Report outages on 13 20 80.', u:'https://www.essentialenergy.com.au/outage-tips' },
+   { t:'Ausgrid — Power outages', d:'Outage map and reporting, 13 13 88, if you are on the Ausgrid network instead.', u:'https://www.ausgrid.com.au/Outages' },
+   { t:'NZ Get Ready — What supplies you need', d:'The only official source anywhere that explains how to build an emergency toilet: a 15–20 L watertight container, bag liner, disinfectant after each use, lid. Given your bucket, this is your how-to.', u:'https://getready.govt.nz/prepared/household/supplies' },
+   { t:'Queensland Government — Pack an emergency kit', d:'Opens by naming loss of electricity, water and gas. Useful for its 10 L per person figure.', u:'https://www.qld.gov.au/emergency/dealing-disasters/disaster-types/flood/flood-prepare/pack-an-emergency-kit' },
+   { t:'Get Ready Queensland', d:'The best-designed Australian household preparedness campaign.', u:'https://getready.qld.gov.au/prepare' },
+   { t:'SA Water — Preparing for a water outage', d:'Written specifically for a water outage rather than a disaster. Fill the bath and buckets for flushing. Gives 4–5 L per person per day including hygiene.', u:'https://www.sawater.com.au/help-and-support/how-do-i-prepare-for-a-water-outage-during-planned-or-unplanned-works' },
+   { t:'Australian Red Cross — Prepare for emergencies', d:'RediPlan, the Get Prepared app and the packing checklist. No quantities at all, which is a weakness worth knowing.', u:'https://www.redcross.org.au/emergencies/prepare/' },
+   { t:'UK Be Ready — Power cuts', d:'The most thorough standalone blackout page in any jurisdiction. Covers multi-day regional outages, mains water loss, mobile mast loss. The UK has this; Australia does not.', u:'https://beready.campaign.gov.uk/be-informed-about-hazards/power-cuts/' },
+   { t:'Ready.gov — Power outages', d:'The canonical US blackout page from FEMA. Generator CO warnings, medical-device planning.', u:'https://www.ready.gov/power-outages' },
+   { t:'Ready.gov — Water', d:'1 gallon (3.8 L) per person per day for drinking and sanitation. Note this bundles in sanitation, unlike the NSW Health figure.', u:'https://www.ready.gov/water' },
+   { t:'EPA — Emergency disinfection of drinking water', d:'The authoritative dosing instructions if you must treat water yourself.', u:'https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water' },
+   { t:'WHO — Environmental health in emergencies (WASH)', d:'Water, sanitation and hygiene in infrastructure failure. Technical and standards-focused — WHO publishes no consumer litres-per-day storage figure, despite what is often claimed.', u:'https://www.who.int/teams/environment-climate-change-and-health/water-sanitation-and-health/environmental-health-in-emergencies' },
+   { t:'CDC — How to make water safe in an emergency', d:'Boiling and disinfection, and the important warning that boiling does not remove fuel, chemicals or radioactive contamination.', u:'https://www.cdc.gov/water-emergency/about/index.html' },
  ]},
  { title:'Independent websites and blogs', items:[
    { t:'The Prepared', d:'The most evidence-driven preparedness site going. Tests products, cites sources, avoids doom.', u:'https://theprepared.com/' },
@@ -516,35 +525,56 @@ const RESOURCE_GROUPS = [
    { t:'Casual Preppers Podcast', d:'Accessible, non-alarmist, good for a family starting out.', u:'https://www.casualpreppers.com/' },
  ]},
  { title:'Free legitimate books and manuals', items:[
-   { t:'Where There Is No Doctor — Hesperian', d:'The standard health manual for settings without medical infrastructure. Free to read online and download.', u:'https://hesperian.org/books-and-resources/' },
-   { t:'Hesperian — all free health guides', d:'Where There Is No Dentist, and others. Genuinely free and genuinely authoritative.', u:'https://hesperian.org/' },
+   { t:'Where There Is No Doctor — Hesperian HealthWiki', d:'The standard health manual for settings without medical infrastructure. Free full text online; the PDF download path is now behind an email form, so HealthWiki is the reliable route.', u:'https://en.hesperian.org/hhg/Where_There_Is_No_Doctor_Series' },
+   { t:'Where There Is No Dentist — Hesperian HealthWiki', d:'Dental emergencies without a dentist. Free full text.', u:'https://en.hesperian.org/hhg/Where_There_Is_No_Dentist' },
+   { t:'A Community Guide to Environmental Health — Hesperian', d:'Water, sanitation and waste when infrastructure fails. Directly relevant to a no-water fortnight.', u:'https://en.hesperian.org/hhg/A_Community_Guide_to_Environmental_Health' },
+   { t:'Better Health Channel — Food safety and storage', d:'Australian guidance on what to keep and throw out when the fridge fails.', u:'https://www.betterhealth.vic.gov.au/health/healthyliving/food-safety-and-storage' },
+   { t:'Food Standards Australia New Zealand', d:'The regulator behind Australian food-safety advice.', u:'https://www.foodstandards.gov.au/' },
  ]},
 ];
 
-const BOOKS = [
-  { t:'SAS Survival Handbook', a:'John "Lofty" Wiseman', d:'The reference standard for practical survival. Cheap secondhand, and in most library catalogues.' },
-  { t:'The Knowledge', a:'Lewis Dartnell', d:'How to rebuild the fundamentals from scratch. The book that makes you think about systems rather than stuff.' },
-  { t:'Bushcraft 101', a:'Dave Canterbury', d:'Australian-relevant field skills, plainly taught.' },
-  { t:'The Encyclopedia of Country Living', a:'Carla Emery', d:'A thousand pages on feeding a household without infrastructure. The deepest single reference.' },
-  { t:'Emergency Food Storage & Survival Handbook', a:'Peggy Layton', d:'Food storage as a working pantry rather than a bunker.', },
-  { t:"The Prepper's Water Survival Guide", a:'Daisy Luther', d:'Water storage, treatment and sourcing — the constraint that actually binds this plan.' },
-  { t:'Where There Is No Doctor', a:'David Werner', d:'Free from Hesperian, but a library copy is easier to read in a blackout.' },
+// Public build: local holdings deliberately omitted — they identify a region.
+const BOOKS_ALL = [
+  { t:'Australian Bushcraft', a:'Richard Graves', d:'Australian-specific bush skills. The best single borrow on this list.' },
+  { t:'Bushcraft 1: Australian traditional bush crafts', a:'Ron Edwards', d:'Making and mending things by hand, from an Australian craftsman.' },
+  { t:'Bushcraft 2', a:'Ron Edwards', d:'Second volume of Australian traditional crafts.' },
+  { t:'Essential Off-Grid Survival Projects', a:'Ky Furneaux', d:'Australian author, practical projects.' },
+  { t:'The Australia Survival Guide', a:'George Ivanoff', d:'Written for younger readers — one to keep for when the children are older.' },
+  { t:'SAS Survival Handbook', a:'John "Lofty" Wiseman', d:'The reference standard for practical survival.' },
+  { t:'The Knowledge', a:'Lewis Dartnell', d:'How to rebuild the fundamentals from scratch. Systems thinking rather than gear.' },
+  { t:'Bushcraft 101', a:'Dave Canterbury', d:'Field skills, plainly taught.' },
+  { t:'The Encyclopedia of Country Living', a:'Carla Emery', d:'A thousand pages on feeding a household without infrastructure.' },
+  { t:'Emergency Food Storage & Survival Handbook', a:'Peggy Layton', d:'Food storage as a working pantry rather than a bunker.' },
+  { t:"The Prepper's Water Survival Guide", a:'Daisy Luther', d:'Water storage, treatment and sourcing — the constraint that binds this plan.' },
+  { t:'Survival Theory', a:'Jonathan Hollerman', d:'Planning-led survival, not gear-led.' },
+  { t:'The Resilient Farm and Homestead', a:'Ben Falk', d:'Whole-system homestead design.' },
+  { t:'Reclaiming the Urban Commons', a:'Rose & Gaynor', d:'Growing food in shared and unlikely spaces.' },
+  { t:'The Preserving Garden', a:'Jo Turner', d:'Preserving what you grow or buy.' },
+  { t:'Practical Projects for Self-Sufficiency', a:'Peterson & Schmidt', d:'Build-it-yourself household systems.' },
+  { t:'Mental Health First Aid Manual', a:'MHFA Australia', d:'A fortnight in the dark tests people.' },
   { t:'Australian Red Cross First Aid', a:'Australian Red Cross', d:'Australian-specific first aid. Worth owning physically.' },
 ];
+const chip = txt => `<span style="font-size:.72rem;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)">${txt}</span>`;
+const bookRow = (b, actions) => `<div class="resitem" style="cursor:default">
+  <div class="rt">${b.t}</div>
+  <div class="rd">${b.a} — ${b.d}</div>
+  <div class="ru">${actions}</div></div>`;
 
 document.getElementById('resources').innerHTML =
   RESOURCE_GROUPS.map(g=>`<div class="resgroup"><h3>${g.title}</h3>` +
     g.items.map(i=>`<a class="resitem" href="${i.u}" target="_blank" rel="noopener">
       <div class="rt">${i.t}</div><div class="rd">${i.d}</div><div class="ru">${i.u}</div></a>`).join('') +
     `</div>`).join('') +
-  `<div class="resgroup"><h3>Books — borrow or buy</h3>
-    <p class="rd" style="margin:0 0 10px;color:#9aa79b">Borrow free from your local library — search its catalogue for the title; most Australian library catalogues do not accept pre-filled search links, so copy the title across. Or compare new and used prices on <a class="rlink" href="https://booko.com.au/" target="_blank" rel="noopener">Booko</a>.</p>` +
-    BOOKS.map(b=>`<div class="resitem" style="cursor:default">
+
+  `<div class="resgroup"><h3>Books — borrow free or buy cheap</h3>
+    <p class="rd" style="margin:0 0 10px;color:#9aa79b">Most Australian public library networks will borrow these in at no cost,
+    and will often buy a title they do not hold if you ask. Booko compares new and used prices across retailers.
+    Each title links to a live price comparison.</p>
+    ${BOOKS_ALL.map(b=>`<div class="resitem" style="cursor:default">
       <div class="rt">${b.t}</div>
       <div class="rd">${b.a} — ${b.d}</div>
-      <div class="ru"><a class="rlink" href="${BOOKO(b.t)}" target="_blank" rel="noopener">Compare prices on Booko</a></div>
-    </div>`).join('') +
-  `</div>`;
+      <div class="ru"><a class="rlink" href="${BOOKO(b.t)}" target="_blank" rel="noopener">Compare new and used prices</a></div>
+    </div>`).join('')}</div>`;
 
 // ---- safety ----
 document.getElementById('safety').innerHTML = `
@@ -563,6 +593,13 @@ document.getElementById('safety').innerHTML = `
 <li>Use the absorption method everywhere: rice 1 : 2 water, pasta 1 : 1.8, lid on, lowest flame that keeps it simmering. That is what keeps cooking water at ~1 L a day.</li>
 <li>Never rinse tinned beans. The liquid is water you already own and flavour you cannot buy.</li>
 <li>Rehydrate nothing you do not have to. Soaking uses drinking water.</li>
+</ul>
+<b>The toilet when the water is off</b>
+<ul>
+<li><b>You have the kit.</b> A lidded bucket and heavy-duty bags is exactly the recommended setup — a 15–20 L watertight container with a snug lid, lined with a bag, disinfectant after each use. You already own every part of it.</li>
+<li><b>Line it, use it, tie it off, lid it, store it outside in the shade.</b> Do not leave it open indoors, and not where the children can reach it.</li>
+<li><b>Hands matter more than the bucket.</b> Sanitiser and soap after every use. This is the single most likely route to gastro in a no-water fortnight, and gastro is what breaks the water allocation.</li>
+<li><b>Put used bags in the rubbish stream, not the garden.</b> You have garbage bags and a fortnight of a hot shed — keep them sealed and away from the house.</li>
 </ul>
 <b>Water discipline</b>
 <ul>
