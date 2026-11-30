@@ -1,766 +1,104 @@
-<!doctype html>
-<html lang="en-AU">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#161a17">
-<title>Blackout Kitchen — 14 days, no power, no water, no gas</title>
-<style>
-:root{
-  --bg:#12151300; --ink:#e8ece6; --dim:#9aa79b; --line:#2c3530;
-  --panel:#181d19; --panel2:#1e241f; --ok:#54d18c; --warn:#e0b445; --bad:#e0674f; --accent:#8fd8b0;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#101412;color:var(--ink);
-  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding:0 0 60px}
-.wrap{max-width:860px;margin:0 auto;padding:18px 14px}
-header{padding:22px 0 6px;border-bottom:1px solid var(--line);margin-bottom:18px}
-h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.02em}
-.sub{color:var(--dim);font-size:.92rem}
-.hh{color:var(--accent);font-size:.88rem;margin-top:6px}
-h2{font-size:1.05rem;margin:26px 0 10px;letter-spacing:.01em}
-.cards{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:620px){.cards{grid-template-columns:repeat(3,1fr)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
-.card .k{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
-.card .v{font-size:1.35rem;font-weight:700;margin:3px 0 2px}
-.card .d{font-size:.82rem;color:var(--dim)}
-.card.ok{border-color:#2f6b48}.card.ok .v{color:var(--ok)}
-.card.warn{border-color:#6b5a24}.card.warn .v{color:var(--warn)}
-.card.bad{border-color:#6b3227}.card.bad .v{color:var(--bad)}
-.banner{border-radius:12px;padding:14px 15px;margin:16px 0;font-size:.94rem;line-height:1.55}
-.banner.bad{background:#2a1410;border:1px solid #6b3227}
-.banner.ok{background:#10201a;border:1px solid #2f6b48}
-.banner b{color:#fff}
-.water-ctl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
-.water-ctl input[type=range]{width:100%;margin:10px 0 4px;accent-color:var(--accent)}
-.rowline{display:flex;justify-content:space-between;font-size:.85rem;color:var(--dim)}
-.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
-.day>summary{padding:13px 15px;cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
-.day>summary::-webkit-details-marker{display:none}
-.day[open]>summary{border-bottom:1px solid var(--line)}
-.dnum{font-weight:700;color:var(--accent);min-width:52px}
-.dsum{flex:1;font-size:.9rem;color:var(--dim)}
-.pill{font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.pill.hot{border-color:#6b5a24;color:var(--warn)}
-.pill.cold{border-color:#2c4a3a;color:var(--ok)}
-.meals{padding:6px 15px 14px}
-.meal{padding:11px 0;border-bottom:1px dashed #232a25}
-.meal:last-child{border-bottom:0}
-.mhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
-.mslot{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);min-width:66px}
-.mname{font-weight:600;flex:1}
-.mmeta{font-size:.78rem;color:var(--dim);white-space:nowrap}
-.who{display:grid;gap:3px;margin-top:7px}
-.p{display:flex;gap:8px;font-size:.82rem;color:#cdd6cd}
-.pname{min-width:88px;color:var(--accent);font-weight:600}
-.pkcal{margin-left:auto;color:var(--dim);white-space:nowrap}
-table{width:100%;border-collapse:collapse;font-size:.84rem}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #232a25}
-th{color:var(--dim);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-.notes{background:#1a1f1a;border-left:3px solid var(--warn);padding:12px 14px;border-radius:8px;font-size:.88rem}
-.notes ul{margin:8px 0 0;padding-left:20px}
-.notes li{margin:5px 0}
-.gap{color:var(--bad);font-weight:700}
-.resgroup{margin:0 0 18px}
-.resgroup h3{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px;font-weight:700}
-.resitem{display:block;padding:10px 12px;margin-bottom:7px;background:var(--panel2);border:1px solid var(--line);
-  border-radius:9px;text-decoration:none;color:var(--ink)}
-.resitem:hover{border-color:#3d5c48}
-.resitem .rt{font-weight:600;font-size:.92rem}
-.resitem .rd{font-size:.82rem;color:var(--dim);margin-top:2px}
-.resitem .ru{font-size:.72rem;color:#6f8a78;margin-top:3px;word-break:break-all}
-a.rlink{color:var(--accent)}
-footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:.8rem;line-height:1.6}
-@media print{
-  body{background:#fff;color:#000}
-  .day{break-inside:avoid;border:1px solid #ccc}
-  .day>summary{color:#000}.dnum,.pname,.hh{color:#000}
-  .banner,.notes,.card,.water-ctl{background:#fff;border:1px solid #ccc}
-  #waterctl{display:none}
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header>
-  <h1>Blackout Kitchen</h1>
-  <div class="sub">14 days · no power, no water, no gas from day&nbsp;0 · butane burner, Trangia on metho as backup</div>
-  <div class="hh" id="hh"></div>
-</header>
-
-<div class="cards" id="cards"></div>
-<div id="verdict"></div>
-
-<h2>Water on hand</h2>
-<div class="water-ctl" id="waterctl">
-  <div class="rowline"><span>Litres available (drinking + cooking + hygiene)</span><b id="wlabel"></b></div>
-  <input type="range" id="ws" min="40" max="400" step="10">
-  <div class="rowline"><span>12 × 10 L bottles + 6 × 8×1.5 L packs = 192 L</span><span id="wdays"></span></div>
-</div>
-
-<h2>The second heat source</h2>
-<div class="water-ctl" id="spiritctl">
-  <div class="rowline"><span>Methylated spirits on hand</span><b id="mlabel"></b></div>
-  <input type="range" id="ms" min="0" max="4000" step="250">
-  <div class="rowline"><span>Trangia spec: 100 mL ≈ 25 min burn · 1 L to the boil in ≈ 10 min</span><span id="mdays"></span></div>
-</div>
-<div id="spirit"></div>
-
-<h2>The 14 days</h2>
-<div id="days"></div>
-
-<h2>What is left in store</h2>
-<table id="inv"></table>
-
-<h2>Household and hygiene</h2>
-<table id="hh_table"></table>
-
-<h2>Buy to close the gaps</h2>
-<div id="buy"></div>
-
-<h2>Against official guidance</h2>
-<div id="compliance"></div>
-
-<h2>Against the APSL communiqué</h2>
-<div id="apsl"></div>
-
-<h2>Resources</h2>
-<p class="sub" style="margin:-4px 0 6px">Deeper reading, listening and watching — official guidance first, then independent material.</p>
-<div id="resources"></div>
-
-<h2>Apps</h2>
-<p class="sub" style="margin:-4px 0 6px">Verified against the Google Play listing on 30 Nov 2026. Each entry shows its package name so you can check it is the official one — state emergency apps are easy to impersonate.</p>
-<div id="apps"></div>
-
-<h2>Cook and feed safely</h2>
-<div class="notes" id="safety"></div>
-
-<footer id="foot"></footer>
-</div>
-
-<script>
-const HOUSEHOLD = [
-  { id:'josh',   name:'Josh',   age:32, role:'adult', kcal:2600, drink:3.0 },
-  { id:'kristy', name:'Kristy', age:34, role:'adult', kcal:2100, drink:2.6 },
-  { id:'elias',  name:'Elias',  age:2,  role:'kid',   kcal:1050, drink:1.3 },
-  { id:'sylvie', name:'Sylvie', age:4,  role:'kid',   kcal:1300, drink:1.4 },
-];
-const ITEMS = {
-  rice:{name:'Long grain rice',g:10000,kcal:360,water:2.0,fuel:18,unit:'g'},
-  pasta:{name:'Pasta spirals',g:2000,kcal:355,water:1.8,fuel:12,unit:'g'},
-  oats:{name:'Rolled + quick oats',g:10000,kcal:380,water:3.2,fuel:8,unit:'g'},
-  cornflakes:{name:'Corn flakes',g:2260,kcal:380,water:0,fuel:0,unit:'g'},
-  flour:{name:'Tipo 00 flour',g:2000,kcal:355,water:0.65,fuel:6,unit:'g'},
-  barley:{name:'Pearl barley',g:500,kcal:350,water:3.5,fuel:30,unit:'g'},
-  split_peas:{name:'Split peas',g:1000,kcal:340,water:3.5,fuel:30,unit:'g'},
-  crackers:{name:'Crackers + rice crackers',g:3200,kcal:430,water:0,fuel:0,unit:'g'},
-  rice_cakes:{name:'Thin rice cakes',g:600,kcal:380,water:0,fuel:0,unit:'g'},
-  corn_chips:{name:'Corn chips',g:1500,kcal:500,water:0,fuel:0,unit:'g'},
-  vege_chips:{name:'Vege chips',g:400,kcal:500,water:0,fuel:0,unit:'g'},
-  baked_beans:{name:'Baked beans',g:2940,kcal:90,water:0,fuel:0,unit:'g'},
-  four_bean:{name:'Four bean mix',g:4540,kcal:110,water:0,fuel:0,unit:'g'},
-  chickpeas:{name:'Chick peas',g:2000,kcal:120,water:0,fuel:0,unit:'g'},
-  butterbeans:{name:'Butter beans',g:420,kcal:110,water:0,fuel:0,unit:'g'},
-  cannellini:{name:'Cannellini beans',g:420,kcal:110,water:0,fuel:0,unit:'g'},
-  kidneybeans:{name:'Red kidney beans',g:400,kcal:100,water:0,fuel:0,unit:'g'},
-  lentils:{name:'Canned lentils',g:420,kcal:100,water:0,fuel:0,unit:'g'},
-  tomatoes:{name:'Diced/chopped tomatoes',g:4800,kcal:25,water:0,fuel:0,unit:'g'},
-  pasta_sauce:{name:'Tomato pasta sauce',g:2550,kcal:60,water:0,fuel:0,unit:'g'},
-  passata:{name:'Passata with basil',g:1400,kcal:35,water:0,fuel:0,unit:'g'},
-  spaghetti_tin:{name:'Spaghetti in tomato sauce',g:420,kcal:90,water:0,fuel:0,unit:'g'},
-  corn_kernels:{name:'Corn kernels',g:840,kcal:80,water:0,fuel:0,unit:'g'},
-  mixed_veg:{name:'Mixed vegetables',g:2940,kcal:50,water:0,fuel:0,unit:'g'},
-  salsa:{name:'Mild salsa',g:300,kcal:100,water:0,fuel:0,unit:'g'},
-  tuna:{name:'Tuna in springwater',g:3700,kcal:100,water:0,fuel:0,unit:'g'},
-  salmon:{name:'Salmon in springwater',g:600,kcal:150,water:0,fuel:0,unit:'g'},
-  sardines:{name:'Sardines in water',g:380,kcal:200,water:0,fuel:0,unit:'g'},
-  peanut_butter:{name:"Pic's peanut butter",g:1520,kcal:600,water:0,fuel:0,unit:'g'},
-  sultanas:{name:'Sultanas',g:2000,kcal:300,water:0,fuel:0,unit:'g'},
-  almonds:{name:'Almond kernels',g:500,kcal:580,water:0,fuel:0,unit:'g'},
-  soy_milk:{name:'Soy milk',g:12000,kcal:45,water:0,fuel:0,unit:'mL'},
-  almond_milk:{name:'Almond milk',g:4000,kcal:25,water:0,fuel:0,unit:'mL'},
-  fruit_salad:{name:'Fruit salad in juice',g:4950,kcal:60,water:0,fuel:0,unit:'g'},
-  puree:{name:'Strawberry fruit puree',g:1080,kcal:60,water:0,fuel:0,unit:'g'},
-  muesli_bars:{name:'Muesli + granola bars',g:896,kcal:420,water:0,fuel:0,unit:'g'},
-  oil:{name:'Vegetable oil',g:4000,kcal:884,water:0,fuel:0,unit:'mL'},
-  banana_chips:{name:'Banana chips',g:200,kcal:520,water:0,fuel:0,unit:'g'},
-  rice_crackers_plain:{name:'Plain rice crackers',g:100,kcal:420,water:0,fuel:0,unit:'g'},
-  harvest_snaps:{name:'Harvest Snaps pea snacks',g:120,kcal:430,water:0,fuel:0,unit:'g'},
-};
-// portions: grams per household role
-const M = (name, cook, p) => ({ name, cook, p });
-const RECIPES = {
-  porridge:        M('Oats porridge with sultanas','oats',{oats:{adult:110,kid:45},soy_milk:{adult:250,kid:170},sultanas:{adult:30,kid:18}}),
-  porridge_pb:     M('Porridge with peanut butter','oats',{oats:{adult:110,kid:45},soy_milk:{adult:230,kid:160},peanut_butter:{adult:20,kid:10}}),
-  cornflakes_soy:  M('Corn flakes with soy milk',null,{cornflakes:{adult:90,kid:45},soy_milk:{adult:250,kid:180},sultanas:{adult:25,kid:15}}),
-  cornflakes_alm:  M('Corn flakes with almond milk',null,{cornflakes:{adult:90,kid:45},almond_milk:{adult:250,kid:180},sultanas:{adult:25,kid:15}}),
-  crackers_tuna:      M('Crackers, tuna and tomato',null,{crackers:{adult:100,kid:55},tuna:{adult:100,kid:50},tomatoes:{adult:70,kid:35}}),
-  crackers_pb:        M('Crackers with peanut butter',null,{crackers:{adult:100,kid:55},peanut_butter:{adult:30,kid:18},sultanas:{adult:25,kid:15}}),
-  crackers_sardines:  M('Crackers with sardines',null,{crackers:{adult:90,kid:50},sardines:{adult:65,kid:30}}),
-  ricecakes_pb:       M('Rice cakes with peanut butter',null,{rice_cakes:{adult:90,kid:50},peanut_butter:{adult:32,kid:18},sultanas:{adult:20,kid:12}}),
-  crackers_salmon:    M('Crackers, salmon and tomato',null,{crackers:{adult:95,kid:50},salmon:{adult:70,kid:30},tomatoes:{adult:60,kid:30}}),
-  cornchips_beans:    M('Corn chips, salsa and beans',null,{corn_chips:{adult:100,kid:55},baked_beans:{adult:150,kid:70},salsa:{adult:40,kid:20}}),
-  ricecrackers_tuna:  M('Rice crackers with tuna',null,{crackers:{adult:100,kid:55},tuna:{adult:95,kid:45},salsa:{adult:30,kid:15}}),
-  cornchips_tuna:     M('Corn chips with tuna',null,{corn_chips:{adult:100,kid:55},tuna:{adult:95,kid:45},tomatoes:{adult:50,kid:25}}),
-  rice_beans:     M('Rice with baked beans and veg','rice',{rice:{adult:150,kid:80},baked_beans:{adult:200,kid:110},mixed_veg:{adult:150,kid:80},oil:{adult:12,kid:5}}),
-  pasta_tuna:     M('Pasta with tomato sauce and tuna','pasta',{pasta:{adult:150,kid:80},pasta_sauce:{adult:170,kid:85},tuna:{adult:70,kid:35},oil:{adult:10,kid:4}}),
-  rice_fourbean:  M('Rice with four-bean and tomato','rice',{rice:{adult:150,kid:80},four_bean:{adult:190,kid:100},tomatoes:{adult:115,kid:60},corn_kernels:{adult:70,kid:35},oil:{adult:12,kid:5}}),
-  pasta_salmon:   M('Pasta with passata and salmon','pasta',{pasta:{adult:150,kid:80},passata:{adult:160,kid:80},salmon:{adult:60,kid:30},oil:{adult:10,kid:4}}),
-  rice_lentils:   M('Rice with lentils and veg','rice',{rice:{adult:150,kid:80},lentils:{adult:130,kid:60},mixed_veg:{adult:150,kid:80},tomatoes:{adult:115,kid:60},oil:{adult:12,kid:5}}),
-  rice_chickpea:  M('Rice with chick peas and tomato','rice',{rice:{adult:150,kid:80},chickpeas:{adult:180,kid:95},tomatoes:{adult:115,kid:60},mixed_veg:{adult:120,kid:60},oil:{adult:12,kid:5}}),
-  rice_kidney:    M('Rice with kidney beans and corn','rice',{rice:{adult:150,kid:80},kidneybeans:{adult:130,kid:60},corn_kernels:{adult:100,kid:50},tomatoes:{adult:110,kid:58},oil:{adult:12,kid:5}}),
-  barley_soup:    M('Barley and split-pea soup with flatbread','barley',{barley:{adult:65,kid:35},split_peas:{adult:65,kid:35},flour:{adult:50,kid:28},mixed_veg:{adult:150,kid:80},tomatoes:{adult:115,kid:60},oil:{adult:13,kid:5}}),
-  rice_butterbean:M('Rice with butter beans','rice',{rice:{adult:150,kid:80},butterbeans:{adult:130,kid:60},tomatoes:{adult:115,kid:60},mixed_veg:{adult:120,kid:60},oil:{adult:12,kid:5}}),
-  pasta_cannellini:M('Pasta with cannellini and sauce','pasta',{pasta:{adult:150,kid:80},cannellini:{adult:130,kid:60},pasta_sauce:{adult:170,kid:85},tomatoes:{adult:120,kid:60},oil:{adult:10,kid:4}}),
-  pasta_fourbean: M('Pasta with four-bean and sauce','pasta',{pasta:{adult:150,kid:80},four_bean:{adult:180,kid:95},pasta_sauce:{adult:160,kid:80},oil:{adult:10,kid:4}}),
-  rice_tuna:      M('Rice with tuna and vegetables','rice',{rice:{adult:150,kid:80},tuna:{adult:80,kid:40},mixed_veg:{adult:150,kid:80},tomatoes:{adult:115,kid:60},oil:{adult:12,kid:5}}),
-  fruit_salad:  M('Fruit salad',null,{fruit_salad:{adult:170,kid:120}}),
-  muesli_bar:   M('Muesli or granola bar',null,{muesli_bars:{adult:44,kid:29}}),
-  puree_snack:  M('Fruit puree pouch (children)',null,{puree:{kid:90}}),
-  rice_cakes_s: M('Rice cakes',null,{rice_cakes:{adult:25,kid:20}}),
-  almonds_snack:M('Ground almonds',null,{almonds:{adult:22,kid:10}}),
-  vege_chips_s: M('Vege chips',null,{vege_chips:{adult:25,kid:15}}),
-};
-const SCHEDULE = [
-  { day:1,  B:'porridge',       L:'crackers_tuna',     D:'rice_beans',    S1:'fruit_salad', S2:'rice_cakes_s' },
-  { day:2,  B:'cornflakes_soy', L:'crackers_pb',       D:'pasta_tuna',    S1:'muesli_bar',  S2:'puree_snack' },
-  { day:3,  B:'porridge_pb',    L:'crackers_sardines', D:'rice_fourbean', S1:'fruit_salad', S2:'almonds_snack' },
-  { day:4,  B:'cornflakes_alm', L:'ricecakes_pb',      D:'pasta_salmon',  S1:'muesli_bar',  S2:'puree_snack' },
-  { day:5,  B:'porridge',       L:'cornchips_tuna',    D:'rice_lentils',  S1:'fruit_salad', S2:'rice_cakes_s' },
-  { day:6,  B:'cornflakes_soy', L:'crackers_salmon',   D:'rice_chickpea', S1:'muesli_bar',  S2:'puree_snack' },
-  { day:7,  B:'porridge_pb',    L:'cornchips_beans',   D:'rice_kidney',   S1:'fruit_salad', S2:'almonds_snack' },
-  { day:8,  B:'cornflakes_soy', L:'ricecrackers_tuna', D:'pasta_cannellini',S1:'muesli_bar',S2:'puree_snack' },
-  { day:9,  B:'porridge',       L:'crackers_sardines', D:'rice_butterbean',S1:'fruit_salad',S2:'rice_cakes_s' },
-  { day:10, B:'cornflakes_alm', L:'crackers_pb',       D:'pasta_tuna',    S1:'muesli_bar',  S2:'puree_snack' },
-  { day:11, B:'porridge_pb',    L:'crackers_tuna',     D:'barley_soup',   S1:'fruit_salad', S2:'vege_chips_s' },
-  { day:12, B:'cornflakes_soy', L:'crackers_salmon',   D:'rice_fourbean', S1:'muesli_bar',  S2:'puree_snack' },
-  { day:13, B:'porridge',       L:'cornchips_tuna',    D:'rice_chickpea', S1:'fruit_salad', S2:'almonds_snack' },
-  { day:14, B:'cornflakes_soy', L:'crackers_tuna',     D:'rice_tuna',     S1:'fruit_salad', S2:'almonds_snack' },
-];
-const HOUSEHOLD_STOCK = [
-  { name:'Water — 192 L (120 L in 10 L bottles + 6 × 8×1.5 L packs)', state:'ORDERED', note:'Covers the 158.6 L plan; 4 L margin at +25% summer drinking' },
-  { name:'Butane stove + 12 cartridges', state:'ORDERED', note:'296 of ~792 usable minutes needed' },
-  { name:'Toilet tissue, 3-ply', state:'ORDERED', note:'Large 3-ply pack' },
-  { name:'Garbage bags (heavy duty incl.)', state:'OWNED', note:'Owned — covers bucket toilet liners and 14 days of waste' },
-  { name:'Buckets (incl. lidded, for toilet)', state:'OWNED', note:'Owned — no-flush sanitation solved' },
-  { name:'Nappies / pull-ups + wipes', state:'OWNED', note:'Heaps owned — Elias covered for well past 14 days' },
-  { name:'Soap / bar soap + sanitiser', state:'OWNED', note:'Both present' },
-  { name:'Manual can opener', state:'OWNED', note:'Covers all ~90 tins' },
-  { name:'First aid kits', state:'OWNED', note:'Plural' },
-  { name:'Torches + spare batteries', state:'OWNED', note:'Owned' },
-  { name:'Phone power bank (1 × Kmart)', state:'OWNED', note:'~2 full charges; then charge from either car' },
-  { name:'Two vehicles, both full (Mazda, RAV4)', state:'OWNED', note:'Phone charging, aircon refuge for the children, and two exit routes' },
-  { name:'Long-life milk — plenty', state:'OWNED', note:'Removes the milk rationing limit and can substitute for drinking water in heat' },
-  { name:'Water purification — charcoal filter + Vita Water', state:'CHECK', note:'Confirm the charcoal unit DISINFECTS. A jug-style charcoal filter improves taste only' },
-  { name:'Trangia spirit stove — one or two', state:'OWNED', note:'The second heat source. Runs on methylated spirits; 100 mL ≈ 25 min of flame per Trangia spec' },
-  { name:'Methylated spirits (metho)', state:'OWNED', note:'Fuel for the Trangia. Quantity to confirm — set it below' },
-  { name:'Battery multiband radio', state:'OWNED', note:'Good multiband, battery powered' },
-  { name:'Cash', state:'OWNED', note:'$300 — well above the $200 reserve' },
-  { name:'3 × 80 L tubs + 2 × 20 L containers', state:'ORDERED', note:'Paid and collected' },
-];
-// Supermarket water multipack: 8 x 1.5 L = 12 L for $6.60
-const PACK = { litres:12, price:6.60, label:'8 × 1.5 L pack' };
-const STOCK = { waterL:192, cartridges:12, cartG:220, gPerHour:180, hygieneL:1.0, washL:0.6, methoL:1.0 };
-const DRY = ['rice','pasta','oats','barley','split_peas','flour'];
-const kcalOf = (id,g)=>(ITEMS[id].kcal/100)*g;
-
-function compute(){
-  const used = Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0]));
-  const days = [];
-  for (const d of SCHEDULE){
-    const meals=[]; let dayKcal=0, waterMl=0, fuelMin=0; const perPerson={};
-    for (const key of ['B','L','D','S1','S2']){
-      const id=d[key], r=RECIPES[id], rows=[]; let mk=0, mw=0;
-      for (const p of HOUSEHOLD){
-        const port={};
-        for (const [it,per] of Object.entries(r.p)){
-          const amt=per[p.role]||0; if(amt<=0) continue;
-          port[it]=amt; used[it]+=amt;
-          const k=kcalOf(it,amt); mk+=k; dayKcal+=k;
-          perPerson[p.id]=(perPerson[p.id]||0)+k;
-          if (DRY.includes(it)){ waterMl+=amt*ITEMS[it].water; mw+=amt*ITEMS[it].water/1000; }
-        }
-        rows.push({person:p,port});
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Kitchen — safety audit v2</title><style>color-scheme:dark;*{box-sizing:border-box}body{margin:0;background:#111915;color:#e6eee7;font:16px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:20px}h1{font-size:2rem;margin-bottom:0}h2{margin-top:2rem;border-bottom:1px solid #395046;padding-bottom:6px}h3{font-size:1rem}article,details,.panel{background:#1b2922;border:1px solid #354c40;border-radius:10px;padding:12px;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.grid article{margin:0}strong{display:block;font-size:1.45rem;color:#a6e6bd}small{display:block;color:#b4c6b9}label{display:block;margin:6px 0}input,select,button{font:inherit;border:1px solid #627a6a;border-radius:5px;background:#14241b;color:#f0f6ef;padding:6px}input[type=number]{width:100px}input[type=date]{width:145px}button{cursor:pointer;margin:4px}a{color:#a4d7ff}summary{cursor:pointer;font-weight:650}.warning{color:#ffe1a0;background:#342b19;padding:12px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-bottom:1px solid #425449;padding:5px;text-align:left}.scroll{overflow:auto}.check{display:flex;gap:8px;align-items:start}nav a{display:inline-block;margin:5px}#intro{color:#b4c6b9}@media print{body,article,details,.panel{background:white;color:black}strong,small,a{color:black}button,nav,#controls,#inventoryControls,#io{display:none}details{break-inside:avoid}}</style></head><body><main><h1>Blackout Kitchen</h1><p id="intro"></p><p>14 days without utilities • Australian household planning aid • evidence reviewed 1 December 2026</p><nav><a href="#water">Water</a><a href="#nutrition">Nutrition</a><a href="#days">Meals</a><a href="#inventoryControls">Stock</a><a href="#safety">Safety</a></nav><div id="status"></div><h2>Water, fuel and scenarios</h2><div id="controls" class="grid"></div><label>Meal mode <select id="mode"><option value="cook">Outdoor cooking</option><option value="nocook">No-cook contingency (may be incomplete)</option></select></label><label><input type="checkbox" id="soy"> Confirm shelf-stable fortified soy drink is appropriate for children and labels checked</label><div id="water"></div><h2>Individual energy estimates</h2><div id="people" class="grid"></div><div id="nutrition"></div><h2>14-day menu and gaps</h2><div id="shortages"></div><div id="days"></div><h2 id="inventoryControls">Editable inventory</h2><p>Usable amounts (g or mL), label energy per 100 g/mL, and actual usable package size. A zero package size means dry/shelf-stable after opening only. For mixed wet pack sizes enter conservative equivalents; verify whole-package counts manually. This model deliberately counts unallocated wet package contents as consumed stock or waste.</p><div class="scroll"><table><thead><tr><th>Food / evidence</th><th>Usable stock</th><th>kcal/100</th><th>Wet pack size</th><th>Earliest date</th></tr></thead><tbody id="inventory"></tbody></table></div><h2>Remaining stock</h2><table><tbody id="remaining"></tbody></table><h2>First-expiring-first-out</h2><div id="rotation"></div><h2>Physical checks and evacuation</h2><div id="checks"></div><h2>Safety guide — read before using menu</h2><div id="safety"></div><h2>Authoritative sources</h2><div id="sources"></div><p>Store this HTML file locally before an outage. The core has no external dependencies; links require internet. Local browser storage may not survive clearing data. Export settings privately. This is not a clinical diet plan or guarantee of safe independence.</p><div id="io"><button id="print">Print expanded plan</button><button id="export">Export private settings</button><label>Import settings <input id="import" type=file accept=".json,application/json"></label><button id="reset">Reset</button><span id="saveStatus"></span></div></main><script>const DEFAULT={"items":{"rice":{"name":"Rice (dry)","stock":0,"kcal":360,"unit":"g","pack":0,"water":2,"source":"Enter measured usable stock and check label"},"pasta":{"name":"Pasta (dry)","stock":0,"kcal":355,"unit":"g","pack":0,"water":1.8,"source":"Enter measured usable stock and check label"},"oats":{"name":"Oats (dry)","stock":0,"kcal":380,"unit":"g","pack":0,"water":3.2,"source":"Enter measured usable stock and check label"},"cornflakes":{"name":"Corn flakes","stock":0,"kcal":380,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"flour":{"name":"Flour (dry)","stock":0,"kcal":355,"unit":"g","pack":0,"water":0.65,"source":"Enter measured usable stock and check label"},"barley":{"name":"Pearl barley (dry)","stock":0,"kcal":350,"unit":"g","pack":0,"water":3.5,"source":"Enter measured usable stock and check label"},"split_peas":{"name":"Split peas (dry)","stock":0,"kcal":340,"unit":"g","pack":0,"water":3.5,"source":"Enter measured usable stock and check label"},"crackers":{"name":"Crackers + rice crackers","stock":0,"kcal":430,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"rice_cakes":{"name":"Thin rice cakes","stock":0,"kcal":380,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"corn_chips":{"name":"Corn chips","stock":0,"kcal":500,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"vege_chips":{"name":"Vege chips","stock":0,"kcal":500,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"baked_beans":{"name":"Baked beans","stock":0,"kcal":90,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"four_bean":{"name":"Four bean mix","stock":0,"kcal":110,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"chickpeas":{"name":"Chick peas","stock":0,"kcal":120,"unit":"g","pack":400,"water":0,"source":"Enter measured usable stock and check label"},"butterbeans":{"name":"Butter beans","stock":0,"kcal":110,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"cannellini":{"name":"Cannellini beans","stock":0,"kcal":110,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"kidneybeans":{"name":"Red kidney beans","stock":0,"kcal":100,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"lentils":{"name":"Canned lentils","stock":0,"kcal":100,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"tomatoes":{"name":"Diced/chopped tomatoes","stock":0,"kcal":25,"unit":"g","pack":400,"water":0,"source":"Enter measured usable stock and check label"},"pasta_sauce":{"name":"Tomato pasta sauce","stock":0,"kcal":60,"unit":"g","pack":510,"water":0,"source":"Enter measured usable stock and check label"},"passata":{"name":"Passata with basil","stock":0,"kcal":35,"unit":"g","pack":700,"water":0,"source":"Enter measured usable stock and check label"},"spaghetti_tin":{"name":"Spaghetti in tomato sauce","stock":0,"kcal":90,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"corn_kernels":{"name":"Corn kernels","stock":0,"kcal":80,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"mixed_veg":{"name":"Mixed vegetables","stock":0,"kcal":50,"unit":"g","pack":420,"water":0,"source":"Enter measured usable stock and check label"},"salsa":{"name":"Mild salsa","stock":0,"kcal":100,"unit":"g","pack":300,"water":0,"source":"Enter measured usable stock and check label"},"tuna":{"name":"Tuna in springwater","stock":0,"kcal":100,"unit":"g","pack":185,"water":0,"source":"Enter measured usable stock and check label"},"salmon":{"name":"Salmon in springwater","stock":0,"kcal":150,"unit":"g","pack":100,"water":0,"source":"Enter measured usable stock and check label"},"sardines":{"name":"Sardines in water","stock":0,"kcal":200,"unit":"g","pack":95,"water":0,"source":"Enter measured usable stock and check label"},"peanut_butter":{"name":"Pic's peanut butter","stock":0,"kcal":600,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"sultanas":{"name":"Sultanas","stock":0,"kcal":300,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"almonds":{"name":"Almond kernels","stock":0,"kcal":580,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"soy_milk":{"name":"Soy milk","stock":0,"kcal":45,"unit":"mL","pack":1000,"water":0,"source":"Enter measured usable stock and check label"},"almond_milk":{"name":"Almond milk","stock":0,"kcal":25,"unit":"mL","pack":1000,"water":0,"source":"Enter measured usable stock and check label"},"fruit_salad":{"name":"Fruit salad in juice","stock":0,"kcal":60,"unit":"g","pack":825,"water":0,"source":"Enter measured usable stock and check label"},"puree":{"name":"Strawberry fruit puree","stock":0,"kcal":60,"unit":"g","pack":90,"water":0,"source":"Enter measured usable stock and check label"},"muesli_bars":{"name":"Muesli + granola bars","stock":0,"kcal":420,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"oil":{"name":"Vegetable oil","stock":0,"kcal":810,"unit":"mL","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"banana_chips":{"name":"Banana chips","stock":0,"kcal":520,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"rice_crackers_plain":{"name":"Plain rice crackers","stock":0,"kcal":420,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"},"harvest_snaps":{"name":"Harvest Snaps pea snacks","stock":0,"kcal":430,"unit":"g","pack":0,"water":0,"source":"Enter measured usable stock and check label"}},"people":[{"name":"Adult 1","kcal":0,"child":false},{"name":"Adult 2","kcal":0,"child":false},{"name":"Child 1","kcal":0,"child":true},{"name":"Child 2","kcal":0,"child":true}],"sealed":0,"filled":0,"containerCapacity":0,"cartridges":0,"rate":0,"grams":0,"drink":12,"hygiene":6,"dishes":3,"extra":1,"soySafe":false,"mode":"cook","checks":[],"dates":{},"private":false};const REFS=[["NSW Health — emergency pantry","https://www.health.nsw.gov.au/emergency_preparedness/planning/Pages/emergency-pantry-list.aspx"],["NSW SES — emergency kit","https://www.ses.nsw.gov.au/plan-and-prepare/emergency-kit"],["NSW Food Authority — emergencies","https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/flood-fire-power-cut-emergencies"],["NSW Food Authority — leftovers","https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers"],["NSW Food Authority — dates and storage","https://www.foodauthority.nsw.gov.au/food-labelling/stay-safe/date-marking-storage-labelling"],["NSW Health — choking prevention","https://www.health.nsw.gov.au/heal/child/menu/Pages/prevent-choking.aspx"],["NSW Health — children 2–5","https://www.health.nsw.gov.au/heal/child/menu/Pages/food-children.aspx"],["FSANZ — mercury","https://www.foodstandards.gov.au/consumer/chemicals/mercury"],["FSANZ — current recalls","https://www.foodstandards.gov.au/food-recalls"],["Eat for Health — water NRVs","https://www.eatforhealth.gov.au/nutrient-reference-values/nutrients/water"],["Eat for Health — energy and nutrient calculator","https://www.eatforhealth.gov.au/nutrient-reference-values/nutrients-dietary-energy-calculator"],["Eat for Health — dairy alternatives","https://www.eatforhealth.gov.au/food-essentials/five-food-groups/milk-yoghurt-cheese-andor-their-alternatives-mostly-reduced-fat"],["NSW Health — boil water alerts","https://www.health.nsw.gov.au/environment/water/Pages/bwa-what-to-do.aspx"],["NSW Health — non-potable water","https://www.health.nsw.gov.au/environment/water/Pages/Non-potable-supplies.aspx"],["WHO — humanitarian water and sanitation","https://www.who.int/teams/environment-climate-change-and-health/water-sanitation-and-health/environmental-health-in-emergencies/humanitarian-emergencies"],["Gasmate — stove specification","https://www.gasmate.com.au/camping-leisure/camping-stoves/butane-range-stoves/butane-stove"],["NSW Health — heat and children","https://www.health.nsw.gov.au/environment/factsheets/Pages/beat-the-heat-children.aspx"],["Healthdirect — dehydration","https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/dehydration"]];const SAFETY=[["Day zero","Check official warnings and evacuation orders; leave early if unsafe. Keep fridge/freezer shut. An unopened fridge generally stays cold about four hours; use a thermometer and discard uncertain perishables. Do not follow a blanket 48-hour rule. Freezer duration depends on fullness and temperature; food still containing ice crystals may be usable if official advice and labels allow. Do not taste food to test safety."],["Food without refrigeration","Use only shelf-stable products with intact packs and confirmed label instructions. Open each perishable tin, jar or carton for one meal; consume promptly or discard remainder. No unrefrigerated carry-over. Cook rice and pasta fresh. Keep raw flour separate and fully cook. For potentially hazardous food at 5–60°C the cumulative 2/4-hour rule applies: under 2 hours use or refrigerate; 2–4 use immediately; over 4 discard. Without refrigeration use promptly; in heat be especially conservative. Do not assume all canned liquid is appropriate to consume; check sodium and instructions."],["Children","No corn chips, hard crackers, whole nuts, hard dried fruit or sticky spoonfuls of nut butter for young children. Sit upright and supervise. Mash beans and soft vegetables; soften cereal, thin smooth nut butter into safe food; flake fish and remove bones as needed. Check allergies and dairy-containing products before serving. Never force calorie quotas. If plant milk is used for children, confirm suitable fortified soy and clinical advice; almond milk is not an equivalent primary milk."],["Water","The 3 L/person/day pantry guideline is a supply benchmark, not an individual hydration prescription. Food and milk contribute fluid, but do not subtract them from the stored-water benchmark. WHO 7.5 and 15 L/person/day are humanitarian service benchmarks, not shopping mandates. Do not restrict drinking to fit this model. Increase water for heat, illness, lactation and hygiene; arrange safe resupply or relocate before shortages. Follow water supplier and public health alerts. For boil-water alerts use bottled water or bring water to a rolling boil and cool safely as directed. Boiling does not remove chemical contamination. Carbon filters and unverified 0.2 micron devices are not universal disinfectants. Do not use floodwater or chemically contaminated water; seek official alternative supply."],["Sanitation","Separate toilet waste from food and water. If sewerage fails, follow council instructions; a lined lidded bucket is only an interim containment option. Keep it inaccessible to children; use appropriate bags and obtain disposal advice. Do not dispose of waste into waterways or drains. Wash hands with soap and safe water after toileting and nappy changes and before food preparation; sanitiser is not a substitute for visibly dirty hands. Clean utensils with safe water and detergent. Budget separately for handwashing, dishes, dental care, body washing and surface cleaning."],["Stove and fuel","Outdoor use only; never indoors, garages, tents or enclosed shelters. Confirm exact model manual, pot diameter, clearance, cartridge compatibility and storage limits. Keep fuel cool, ventilated, away from ignition, and out of sealed tubs. Check fire restrictions; keep children away. Do not use an unsafe stove in wind or storms. Timings below are untested estimates including a heat-up allowance, not proof fuel is sufficient. Test actual recipes and cartridge mass safely. For water boiling add measured fuel; no fuel estimate implies water is safe."],["Heat and illness","Arrange a safe cool location and evacuation/resupply options. Never leave a child alone in a vehicle; do not use an idling vehicle in an enclosed space or plan on days of idling. Seek medical help for dehydration, especially reduced urination, lethargy or inability to drink; call 000 for severe symptoms. Keep prescribed medicines available and follow clinician storage advice. Do not assume arbitrary heat multipliers cover heatwaves or gastro."],["Storage and evacuation","Follow label temperatures and dates; inspect leaks, swelling, rust and damaged seams. Keep food and water cool, dry and away from chemicals, sunlight and pests. Record actual shed maximum temperatures; no estimated temperature is a measurement. Store heavy items low and do not lift overfilled tubs. Rotate by earliest expiry, never eat past use-by. Check emergency kit, cash, battery radio, charged phones, spare batteries, medicines, documents, child supplies and evacuation routes. Keep paper instructions and offline copies."]];const CHECKLIST=["Final invoices and substitutions reconciled","Every food label, allergens, expiry and drained yield checked","Fortified soy suitability and UHT status confirmed","Water bottles collected and recall checked","Refillable water containers cleaned, filled and dated","Stove manual, cookware and fuel consumption checked","Actual safe cooking location and fire restrictions checked","Water-treatment model and certification verified","First aid, radio and lights tested","Power banks charged and tested","Medicines and child supplies checked","Toilet waste containment and council disposal plan","Safe water resupply and evacuation route","Cool indoor storage and rotation plan","Dietitian/clinician review if needed, including breastfeeding"];const ENGINE=function engine(cfg){
+ const I=cfg.items, P=cfg.people, rem=Object.fromEntries(Object.entries(I).map(([k,v])=>[k,Math.max(0,Number(v.stock)||0)])), opened={}, days=[];
+ const totals=P.map(()=>0), count=P.length, adult=P.map((p,i)=>p.child?0:i+1).filter(Boolean).length;
+ let water=0,fuel=0,deficits=[];
+ function meal(day,name,requests,hot,minutes){
+   const rows=P.map(()=>({})), packages=[];
+   for(const [id,amounts] of Object.entries(requests)){
+     const it=I[id]; if(!it)continue;
+     const want=amounts.reduce((a,b)=>a+b,0);if(!want)continue;
+     const pk=it.pack;let available=rem[id], use=pk?Math.min(Math.ceil(want/pk),Math.floor(available/pk))*pk:Math.min(want,available);
+     if(use+0.01<want)deficits.push({day,meal:name,item:id,missing:Math.round(want-use)});
+     const served=Math.min(want,use);let actual=0;
+     amounts.forEach((v,i)=>{let q=Math.floor(v*served/want);if(q>0){rows[i][id]=q;actual+=q;}});
+     rem[id]-=use;if(pk){opened[id]=(opened[id]||0)+use/pk;packages.push({id,packs:use/pk,discard:use-actual});}
+     else rem[id]+=use-actual;
+   }
+   const kcals=rows.map(r=>Object.entries(r).reduce((a,[id,q])=>a+q*I[id].kcal/100,0));
+   const litres=hot?rows.reduce((a,r)=>a+Object.entries(r).reduce((b,[id,q])=>b+q*(I[id].water||0)/1000,0),0):0;
+   return {name,rows,kcals,packages,water:litres,fuel:minutes};
+ }
+ const amounts=(a,b,c,d)=>P.map((p,i)=>[a,b,c,d][i]||0);
+ const A=(id,a,b,c,d)=>({[id]:amounts(a,b,c,d)});
+ const pick=(arr,d)=>arr[d%arr.length];
+ for(let d=0;d<14;d++){
+   const ms=[],hot=cfg.mode==="cook";
+   // Each carton is opened at one meal only. Kids receive no almond drink or hard snacks.
+   const useMilk=rem.soy_milk>=1000&&cfg.soySafe;
+   const breakfast=hot?{...A("oats",125,95,45,60),...A("peanut_butter",24,18,8,12)}:{...A("cornflakes",100,85,40,50),...A("peanut_butter",25,20,8,12)};
+   if(useMilk)Object.assign(breakfast,A("soy_milk",300,300,180,220));
+   else if(!hot&&rem.almond_milk>=1000)Object.assign(breakfast,A("almond_milk",300,300,0,0));
+   else if(!hot)Object.assign(breakfast,A("fruit_salad",150,150,90,110));
+   if(!hot){ // water needed to soften cereal and smooth nut butter; explicitly allocated separately
       }
-      if (r.cook) fuelMin+=ITEMS[r.cook].fuel;
-      meals.push({key,id,name:r.name,rows,kcal:mk,waterL:mw,fuelMin:r.cook?ITEMS[r.cook].fuel:0});
-    }
-    const drinkL=HOUSEHOLD.reduce((a,p)=>a+p.drink,0);
-    days.push({day:d.day,meals,kcal:dayKcal,waterL:waterMl/1000,fuelMin,
-      totalWaterL:waterMl/1000+drinkL+STOCK.hygieneL+STOCK.washL});
-  }
-  const inv=Object.fromEntries(Object.keys(ITEMS).map(k=>[k,ITEMS[k].g-used[k]]));
-  return {used,inv,days};
-}
-
-const money = n => '$' + n.toFixed(2);
-const need = HOUSEHOLD.reduce((a,p)=>a+p.kcal,0);
-const needAll = need*14;
-const drink = HOUSEHOLD.reduce((a,p)=>a+p.drink,0);
-const R = compute();
-const totalKcal = R.days.reduce((a,d)=>a+d.kcal,0);
-const totalWater = R.days.reduce((a,d)=>a+d.totalWaterL,0);
-const totalCookWater = R.days.reduce((a,d)=>a+d.waterL,0);
-const totalFuel = R.days.reduce((a,d)=>a+d.fuelMin,0);
-const fuelAvail = (STOCK.cartridges*STOCK.cartG)/STOCK.gPerHour*60*0.9;
-const hygiene = STOCK.hygieneL + STOCK.washL;
-// An inland summer adds roughly a quarter to drinking needs
-const HOT = 1.25;
-const hotWater = totalWater + drink*14*(HOT-1);
-
-document.getElementById('hh').textContent =
-  HOUSEHOLD.map(p=>p.name+' ('+p.age+')').join(' · ') +
-  ' — ' + need.toLocaleString() + ' kcal/day, ' + drink.toFixed(1) + ' L drinking water/day';
-
-const pct = (a,b)=>Math.round(a/b*100);
-
-// ---- top cards ----
-document.getElementById('cards').innerHTML = `
-<div class="card ok"><div class="k">Food</div><div class="v">${pct(totalKcal,needAll)}% of need</div>
-  <div class="d">${Math.round(totalKcal).toLocaleString()} kcal planned vs ${Math.round(needAll).toLocaleString()} needed. Every ingredient fits inside what you actually ordered.</div></div>
-<div class="card" id="cwater"><div class="k">Water</div><div class="v" id="vw"></div><div class="d" id="dw"></div></div>
-<div class="card ok"><div class="k">Fuel</div><div class="v">${Math.round(totalFuel)} of ${Math.round(fuelAvail)} min</div>
-  <div class="d">12 × 220 g butane cartridges, Gasmate rated 180 g/h, less ~10% that will not empty. ${pct(totalFuel,fuelAvail)}% of budget used. The Trangia on metho is the backup — see below.</div></div>`;
-
-function waterState(L){
-  const cookDays = L / (drink + hygiene + (totalCookWater/14));
-  const drinkOnly = L / drink;
-  return {cookDays, drinkOnly};
-}
-function renderWater(){
-  const L = +document.getElementById('ws').value;
-  const {cookDays, drinkOnly} = waterState(L);
-  document.getElementById('wlabel').textContent = L + ' L';
-  document.getElementById('wdays').textContent =
-    cookDays.toFixed(1) + ' days with cooking · ' + drinkOnly.toFixed(1) + ' days drinking only';
-  const short = Math.max(0, totalWater - L);
-  const card = document.getElementById('cwater');
-  const cover = L/(totalWater/14);
-  card.className = 'card ' + (cover>=1.05?'ok':cover>=0.85?'warn':'bad');
-  document.getElementById('vw').textContent = cover.toFixed(1) + ' days covered';
-  document.getElementById('dw').textContent =
-    (short>0 ? short.toFixed(0)+' L short of the full plan — about ' + Math.ceil(short/10) + ' more 10 L bottles.'
-             : 'Covers the full 14 days with ' + (L-totalWater).toFixed(0) + ' L spare.');
-  const v = document.getElementById('verdict');
-  if (short>0){
-    const exactly = Math.ceil(short/PACK.litres);
-    const safe = Math.ceil((hotWater - L)/PACK.litres);
-    v.innerHTML = `<div class="banner bad"><b>This plan needs ${totalWater.toFixed(1)} L of water. You have ${L} L.</b><br>
-      Drinking alone (${drink.toFixed(1)} L/day) lasts ${drinkOnly.toFixed(1)} days. Add cooking, washing up and hand hygiene and you are at
-      <b>${cookDays.toFixed(1)} days</b>.<br><br>
-      ${exactly} more ${PACK.label}s (${exactly*PACK.litres} L, ${money(exactly*PACK.price)}) closes the cool-weather plan <i>exactly</i>, with no margin.<br>
-      December in inland NSW is not cool weather. At +25% drinking you need <b>${hotWater.toFixed(0)} L</b>, so the honest buy is
-      <b>${safe} packs (${safe*PACK.litres} L, ${money(safe*PACK.price)})</b>.</div>`;
-  } else {
-    const heatMargin = L - hotWater;
-    v.innerHTML = heatMargin >= 0
-      ? `<div class="banner ok"><b>Water covers the full 14 days, including summer.</b><br>
-          Plan needs ${totalWater.toFixed(1)} L. You have ${L} L — ${(L-totalWater).toFixed(0)} L spare on the cool-weather figure and
-          ${heatMargin.toFixed(0)} L spare against the ${hotWater.toFixed(0)} L summer estimate (${cookDays.toFixed(1)} days of full plan).</div>`
-      : `<div class="banner warn" style="background:#241f10;border:1px solid #6b5a24"><b>Water covers the plan, but only just in heat.</b><br>
-          Plan needs ${totalWater.toFixed(1)} L and you have ${L} L — ${(L-totalWater).toFixed(0)} L spare normally.
-          But at +25% summer drinking you need ${hotWater.toFixed(0)} L, leaving only <b>${heatMargin.toFixed(0)} L</b> of margin.
-          A 45 °C week, or gastro in the household, eats that. One more pack (~${money(PACK.price)}) makes it comfortable.</div>`;
-  }
-}
-const ws = document.getElementById('ws');
-ws.value = STOCK.waterL;
-ws.addEventListener('input', renderWater);
-
-// ---- second heat source: Trangia spirit burner ----
-// Trangia's own figure: a burner filled to 2/3 (about 100 mL) burns for about 25 min.
-// A spirit burner is weaker than a 180 g/h butane jet, so the same pan takes longer:
-// the 1.8 below is an estimate, stated plainly rather than hidden.
-const SPIRIT = { mlPerBurn:100, minPerBurn:25, slowFactor:1.8 };
-const spiritNeed = totalFuel * SPIRIT.slowFactor;           // flame-minutes on a Trangia
-const methoNeeded = spiritNeed / SPIRIT.minPerBurn * SPIRIT.mlPerBurn;
-
-function renderSpirit(){
-  const L = +document.getElementById('ms').value / 1000;
-  const flame = L / SPIRIT.mlPerBurn * 1000 * SPIRIT.minPerBurn;
-  const butaneEq = flame / SPIRIT.slowFactor;
-  const days = butaneEq / totalFuel * 14;
-  const el = document.getElementById('spirit');
-  document.getElementById('mlabel').textContent = L.toFixed(2).replace(/.00$/,'') + ' L';
-  document.getElementById('mdays').textContent =
-    flame.toFixed(0) + ' min of flame · ' + days.toFixed(1) + ' days of cooking';
-  const full = methoNeeded / 1000;
-  if (days >= 13.5){
-    el.innerHTML = `<div class="banner ok"><b>The Trangia alone would cook the whole fortnight.</b><br>
-      ${L.toFixed(2)} L of metho is ${flame.toFixed(0)} minutes of flame, about ${butaneEq.toFixed(0)} butane-equivalent minutes
-      against the ${Math.round(totalFuel)} the plan needs. The butane becomes a convenience rather than a dependency.<br><br>
-      Check the fuel is at least 70% alcohol — below that a spirit burner will not run properly — and that it is <b>methylated spirit, not methanol</b>, which gives off toxic fumes.</div>`;
-  } else if (days >= 5){
-    el.innerHTML = `<div class="banner warn" style="background:#241f10;border:1px solid #6b5a24"><b>Enough to cover a serious gap, not the whole fortnight.</b><br>
-      ${L.toFixed(2)} L gives ${days.toFixed(1)} days of cooking. The full 14 days needs about ${full.toFixed(1)} L of metho — so a 2 L bottle plus a little, or two 1 L bottles.
-      Buy the extra before December; metho is cheap and keeps.</div>`;
-  } else {
-    el.innerHTML = `<div class="banner bad"><b>That will not carry you far.</b><br>
-      ${L.toFixed(2)} L gives ${days.toFixed(1)} days of cooking. This puts the butane back to being the only real heat source —
-      the single point of failure the plan was worried about. ${full.toFixed(1)} L of metho covers the fortnight.</div>`;
-  }
-}
-const ms = document.getElementById('ms');
-ms.value = Math.round(STOCK.methoL*1000);
-ms.addEventListener('input', () => { renderSpirit(); renderBuy(); });
-renderSpirit();
-
-// ---- day cards ----
-const fmt = (id,g) => g>=10 ? Math.round(g)+' '+(ITEMS[id].unit) : (Math.round(g*10)/10)+' '+ITEMS[id].unit;
-document.getElementById('days').innerHTML = R.days.map(d=>{
-  const meals = d.meals.map(m=>{
-    const who = m.rows.map(r=>{
-      const items = Object.entries(r.port).map(([id,g])=>fmt(id,g)).join(' · ');
-      return `<div class="p"><span class="pname">${r.person.name}</span><span>${items}</span>
-        <span class="pkcal">${Math.round(Object.entries(r.port).reduce((a,[i,g])=>a+kcalOf(i,g),0))} kcal</span></div>`;
-    }).join('');
-    const cook = m.waterL>0 ? `<span class="pill hot">${m.waterL.toFixed(2)} L water · ${m.fuelMin} min fuel</span>`
-                            : `<span class="pill cold">no cook</span>`;
-    return `<div class="meal"><div class="mhead">
-        <span class="mslot">${({B:'Breakfast',L:'Lunch',D:'Dinner',S1:'Snack 1',S2:'Snack 2'})[m.key]}</span>
-        <span class="mname">${m.name}</span><span class="mmeta">${Math.round(m.kcal)} kcal</span></div>
-        <div style="margin-top:5px">${cook}</div>
-        <div class="who">${who}</div></div>`;
-  }).join('');
-  return `<details class="day"><summary><span class="dnum">Day ${d.day}</span>
-    <span class="dsum">${Math.round(d.kcal)} kcal · ${pct(d.kcal,need)}% of need</span>
-    <span class="pill">${d.totalWaterL.toFixed(1)} L total water</span></summary>
-    <div class="meals">${meals}</div></details>`;
-}).join('');
-
-// ---- inventory ----
-const invRows = Object.entries(R.inv).map(([id,g])=>{
-  const it = ITEMS[id], used = R.used[id];
-  const pc = it.g? (g/it.g*100):0;
-  return `<tr><td>${it.name}</td><td class="num">${Math.round(it.g)} ${it.unit}</td>
-    <td class="num">${Math.round(used)}</td>
-    <td class="num" style="color:${pc<8?'var(--warn)':'inherit'}">${Math.round(g)}</td></tr>`;
-}).join('');
-document.getElementById('inv').innerHTML =
-  `<thead><tr><th>Item</th><th class="num">Ordered</th><th class="num">Plan uses</th><th class="num">Left</th></tr></thead><tbody>${invRows}</tbody>`;
-
-// ---- buy list ----
-function renderBuy(){
-  const L = +document.getElementById('ws').value;
-  const short = Math.max(0, totalWater - L);
-  const exactly = Math.ceil(short/PACK.litres);
-  const safe = Math.max(0, Math.ceil((hotWater - L)/PACK.litres));
-  const msMl = +document.getElementById('ms').value;
-  const methoGap = Math.max(0, methoNeeded - msMl);
-  const methoLine = methoGap>0
-    ? `<li><span class="gap">Methylated spirits — ${Math.ceil(methoGap/500)*0.5} L more</span>. You have ${(msMl/1000).toFixed(2)} L; the Trangia needs about ${(methoNeeded/1000).toFixed(1)} L to cook the whole fortnight. A 2 L container is the cheapest resilience on this page.</li>`
-    : `<li><b>Methylated spirits: ${(msMl/1000).toFixed(1)} L covers the Trangia for the full fortnight,</b> so the butane is not a dependency.</li>`;
-  document.getElementById('buy').innerHTML = safe>0
-    ? `<div class="notes" style="border-left-color:var(--bad)"><b>The only gap that matters: water.</b>
-        <ul><li><span class="gap">${safe} × ${PACK.label} (${safe*PACK.litres} L) — ${money(safe*PACK.price)}</span>. That is ${L + safe*PACK.litres} L total, enough for the plan (${totalWater.toFixed(0)} L) with summer margin (${hotWater.toFixed(0)} L at +25% drinking).</li>
-        <li>Minimum to run the plan at all: ${exactly} packs. The extra ${safe-exactly} is your summer buffer — do not skip it.</li>
-        <li>Per litre: this pack is $0.55/L, a 10 L branded bottle is about $0.47/L and a supermarket 10 L box is $0.70/L. The 1.5 L bottles are better value than the 10 L boxes and far easier to carry, pour and put in a grab bag.</li>
-        <li><b>Everything else is sufficient.</b> Food (${pct(totalKcal,needAll)}% of 14-day need), fuel (${pct(totalFuel,fuelAvail)}% of budget) and the stove are already covered by what you ordered.</li>
-        <li>You have a can opener, which was the one hard gap in the equipment list.</li>
-        <li><b>Hygiene is now complete:</b> toilet paper, kitchen tidy bags, wipes, sanitiser and soap you already own.</li>
-        ${methoLine}</ul></div>`
-    : `<div class="banner ok">Water covers the full 14 days at this level, including summer heat.${methoGap>0?' The second heat source is still short — see below.':' No purchase needed.'}</div>` +
-      (methoGap>0 ? `<div class="notes"><b>The one remaining gap: Trangia fuel.</b><ul>${methoLine}</ul></div>` : '');
-}
-ws.addEventListener('input', renderBuy);
-
-// ---- household ----
-document.getElementById('hh_table').innerHTML =
-  '<thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>' +
-  HOUSEHOLD_STOCK.map(h=>{
-    const col = h.state==='ORDERED' ? 'var(--ok)' : h.state==='OWNED' ? 'var(--accent)' : 'var(--bad)';
-    return `<tr><td>${h.name}</td><td style="color:${col};font-weight:700">${h.state}</td><td style="color:#9aa79b">${h.note}</td></tr>`;
-  }).join('') + '</tbody>';
-
-// ---- compliance against official guidance ----
-const COMPLIANCE = [
-  { dim:'Food quantity and duration', verdict:'MEETS', note:'14 days is the NSW Health target. 96,418 kcal is 97.7% of household need — a shortfall of 2,282 kcal across the fortnight, about 40 kcal per person per day. A rounding error, but a shortfall rather than a surplus.' },
-  { dim:'Food quality / micronutrients', verdict:'PARTIAL', note:'No fresh produce for a fortnight. Vitamin C rests on tinned fruit and veg. A multivitamin is the cheap hedge.' },
-  { dim:'Drinking water', verdict:'MEETS', note:'192 L against the NSW Health figure of 168 L (3 L/person/day) — 114%.' },
-  { dim:'Drinking water against a water-outage standard', verdict:'BELOW', note:'SA Water — written for water outages rather than disasters — gives 4–5 L/person/day for drinking, cooking and hygiene: 252 L for a fortnight. You have 192 L, so 76% of that. Against the NSW Health drinking figure alone you are at 114%.' },
-  { dim:'Pack quantities checked against the plan', verdict:'PARTIAL', note:'Portions are calculated from the pack weights entered for each item, not weighed. Four lines are drawn to within 1% of the tin they came from: diced tomatoes 99.7%, mixed vegetables 99.3%, fruit puree 100%, sardines 100%. One short-weight tin, or one half-tin spilled, overdraws the plan. Weigh those four before the first day.' },
-  { dim:'Hygiene water', verdict:'BELOW', note:'1.6 L/day (1.0 L hygiene + 0.6 L washing up) is a chosen household figure, not a published one. No standard supports that number; it is an austerity assumption, and it is the number that fails if anyone gets gastro. The 15 L/person/day basic service level is Sphere, not WHO — WHO publishes no consumer storage figure.' },
-  { dim:'Food safety once the power is off', verdict:'MEETS', note:'The plan assumes no refrigeration at all, so nothing depends on the fridge. Fridge food is safe about 4 h and freezer about 24 h (NSW Food Authority); eat those first.' },
-  { dim:'Radio, torch, first aid, cash, can opener, phone charging', verdict:'MEETS', note:'All present, all on the NSW SES kit list.' },
-  { dim:'Sanitation without mains water', verdict:'MEETS', note:'Lidded bucket, heavy-duty bags, toilet paper, wipes, soap, sanitiser.' },
-  { dim:'Medications for 5 days + prescriptions', verdict:'UNCONFIRMED', note:'The NSW SES list is explicit about this and about an esky + ice bricks for medicines needing to stay cool. Nothing in this plan records a single regular medicine.' },
-  { dim:'Important documents + insurance + Medicare card', verdict:'UNCONFIRMED', note:'On the NSW SES list. Cash is covered; papers are not, and no waterproof pouch is recorded.' },
-  { dim:'Protective equipment — gloves, face masks, safety glasses', verdict:'UNCONFIRMED', note:'On the NSW SES list. Relevant to a regional dust event as much as to a blackout.' },
-  { dim:'Whistle for signalling', verdict:'UNCONFIRMED', note:'On the NSW SES list. Marginal at home, decisive if anyone is trapped or searching.' },
-  { dim:'Sensory items for the children', verdict:'UNCONFIRMED', note:'The NSW SES list names noise-cancelling headphones and tactile items. Two children under five through a loud, dark fortnight is exactly the case.' },
-  { dim:'Candles and waterproof matches', verdict:'DELIBERATE', note:'On the NSW SES list, and deliberately not recommended here: open flame with a 2-year-old is a worse risk than the darkness it solves. Torches and headlamps instead.' },
-  { dim:'Evacuation readiness (grab bag)', verdict:'PARTIAL', note:'Two full vehicles and a stocked house, but no packed bag. Everything here assumes staying home.' },
-];
-const JUDGE = { MEETS:'var(--ok)', PARTIAL:'var(--warn)', BELOW:'var(--bad)', UNCONFIRMED:'var(--bad)' };
-document.getElementById('compliance').innerHTML = `
-<table><thead><tr><th>Dimension</th><th>Verdict</th><th>Detail</th></tr></thead><tbody>
-${COMPLIANCE.map(c=>`<tr><td>${c.dim}</td>
-  <td style="color:${JUDGE[c.verdict]};font-weight:700;white-space:nowrap">${c.verdict}</td>
-  <td style="color:#9aa79b">${c.note}</td></tr>`).join('')}
-</tbody></table>
-<div class="notes" style="margin-top:14px">
-<b>Read this honestly.</b> The plan meets or exceeds every official Australian recommendation on food, drinking water
-and equipment. It does <i>not</i> meet international sanitation water standards — that is a deliberate choice for a
-14-day stay-home event, not an oversight — and three items every official kit list requires are still unconfirmed:
-prescription medicines, documents in a waterproof bag, and a contact list on paper. All three are free.
-<br><br>
-Sources: <a href="https://www.ses.nsw.gov.au/sites/default/files/2024-06/NSW-SES_Emergency-Kit-Checklist.pdf" style="color:var(--accent)">NSW SES emergency kit checklist</a> ·
-<a href="https://www.health.nsw.gov.au/emergency_preparedness/planning/Pages/emergency-pantry-list.aspx" style="color:var(--accent)">NSW Health emergency pantry list</a> ·
-<a href="https://www.ready.gov/power-outages" style="color:var(--accent)">Ready.gov power outages</a> ·
-<a href="https://www.redcross.org.au/prepare" style="color:var(--accent)">Australian Red Cross</a> ·
-<a href="https://www.who.int/news-room/fact-sheets/detail/drinking-water" style="color:var(--accent)">WHO drinking water</a>
-</div>`;
-
-// ---- APSL communiqué audit ----
-const APSL = [
-  { dim:'Reserve beyond the 72-hour minimum', verdict:'MEETS', note:'APSL calls 72 hours a floor, not a guarantee. Fourteen days is 5.6× that floor.' },
-  { dim:'Shelf-stable food, water, household necessities', verdict:'MEETS', note:'14 days of food at 97.7% of assumed need, 192 L of water, and every hygiene line confirmed.' },
-  { dim:'Essential medications', verdict:'UNCONFIRMED', note:'Named explicitly by APSL and by the NSW SES kit list. Still nothing on record. This is the highest-value five-minute task outstanding.' },
-  { dim:'Rotate stored food through normal consumption', verdict:'NOT IN PLACE', note:'This was bought as a stock and will sit. Nothing sets a rotation schedule or an eat-by order. Soy milk and muesli bars are the shortest-dated and should be eaten first.' },
-  { dim:'Cooking without electricity or gas, safely', verdict:'MEETS', note:'Two independent heat sources: butane (12 cartridges, 296 of ~792 usable minutes) and a Trangia spirit stove on metho. Both are outdoor-only and both are set out below. The 72-hour no-cook menu is the fallback if both fail.' },
-  { dim:'Household emergency plan: comms, lighting, first aid, vulnerable members', verdict:'PARTIAL', note:'Lighting, first aid and the two children are well covered. There is no written household plan, no meeting point, and no contact list on paper.' },
-  { dim:'Practical skills — food preservation, survival, emergency comms', verdict:'NOT ESTABLISHED', note:'The knowledge lives in this app, not in the household. APSL is explicit that capability matters more than stock, and it is right.' },
-  { dim:'Community connections and Mutual Assistance', verdict:'NOT ADDRESSED', note:'The whole plan is household-only. APSL\'s central point — that a connected community outperforms an isolated well-stocked house — is the one recommendation nothing here engages with.' },
-  { dim:'Vulnerable family members accounted for', verdict:'MEETS', note:'Choking, sodium, ground nuts and the corn-chip hazard are handled explicitly, and the vehicle heat refuge now carries its own rules below. Official kit lists are written for adults.' },
-  { dim:'Avoid panic buying or excess stockpiling', verdict:'MEETS', note:'Spending was targeted and modest, substitutes were accepted, and the basket was capped by stock rather than by fear.' },
-];
-const JUDGE2 = { MEETS:'var(--ok)', PARTIAL:'var(--warn)', 'NOT IN PLACE':'var(--bad)', 'NOT ESTABLISHED':'var(--bad)', 'NOT ADDRESSED':'var(--bad)', UNCONFIRMED:'var(--bad)' };
-document.getElementById('apsl').innerHTML = `
-<table><thead><tr><th>APSL recommendation</th><th>Verdict</th><th>Detail</th></tr></thead><tbody>
-${APSL.map(c=>`<tr><td>${c.dim}</td>
-  <td style="color:${JUDGE2[c.verdict]};font-weight:700;white-space:nowrap">${c.verdict}</td>
-  <td style="color:#9aa79b">${c.note}</td></tr>`).join('')}
-</tbody></table>
-<div class="notes" style="margin-top:14px">
-<b>How much weight to give this.</b> The Australian Peoples Survival League is a volunteer membership organisation, not an
-emergency management authority, and its own communiqué closes by telling members to follow Australian Government advice.
-It also asks for paid membership upgrades in the same email, so read it as one informed civilian voice rather than a
-standard. That said, three of its recommendations catch genuine weaknesses the official lists do not: <b>stock rotation</b>,
-<b>skills held by people rather than stored in an app</b>, and <b>community</b>. Those are the three this plan does least well.
-</div>`;
-
-// ---- resources ----
-// Library catalogue search is omitted from this build: the URL pattern belongs to a
-// specific regional library network and would identify the household.
-const SEARCH = q => '';
-const BOOKO = q => 'https://booko.au/search?q=' + encodeURIComponent(q);
-
-const RESOURCE_GROUPS = [
- { title:'Official guidance — start here', items:[
-   { t:'NSW SES — Put together an emergency kit', d:'The primary list this plan is audited against. Explicit about 5 days of medications and prescriptions, and has a dedicated "in case of power outage" block.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-kit' },
-   { t:'NSW SES — Electricity, gas and water safety', d:'The single most on-topic Australian page for this scenario: power, gas, water and sewage outage prep. Stay 8 m (2 car lengths) from fallen lines.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/electricity-gas-and-water-safety' },
-   { t:'NSW SES — Emergency planning checklists', d:'Printable checklists by hazard.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-planning-checklists' },
-   { t:'NSW SES — Emergency kit checklist (PDF)', d:'One-page printable version.', u:'https://www.ses.nsw.gov.au/sites/default/files/2024-06/NSW-SES_Emergency-Kit-Checklist.pdf' },
-   { t:'NSW Health — Emergency pantry list', d:'The source of the 14-day target: "confined at home for up to 14 days", and 3 litres per person per day.', u:'https://www.health.nsw.gov.au/emergency_preparedness/planning/Pages/emergency-pantry-list.aspx' },
-   { t:'NSW Food Authority — Food safety in power cuts and emergencies', d:'The best Australian page on this. Fridge food is safe about 4 hours, freezer about 24, discard anything above 4 °C. Read it before the power goes.', u:'https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/flood-fire-power-cut-emergencies' },
-   { t:'NSW Health — What to do in a boil water alert', d:'Rolling boil, cooling and storage, plus bleach dosing: 2 drops per litre, 4 if cloudy, stand 30 minutes. The page to have open if town water returns doubtful.', u:'https://www.health.nsw.gov.au/environment/water/Pages/bwa-what-to-do.aspx' },
-   { t:'Essential Energy — Outage tips', d:'The distributor\'s own outage page. Notes that households on an electric water pump must store water while the power is off. Report outages on 13 20 80.', u:'https://www.essentialenergy.com.au/outage-tips' },
-   { t:'Ausgrid — Power outages', d:'Outage map and reporting, 13 13 88, if you are on the Ausgrid network instead.', u:'https://www.ausgrid.com.au/Outages' },
-   { t:'NZ Get Ready — What supplies you need', d:'The only official source anywhere that explains how to build an emergency toilet: a 15–20 L watertight container, bag liner, disinfectant after each use, lid. Given your bucket, this is your how-to.', u:'https://getready.govt.nz/prepared/household/supplies' },
-   { t:'Queensland Government — Pack an emergency kit', d:'Opens by naming loss of electricity, water and gas. Useful for its 10 L per person figure.', u:'https://www.qld.gov.au/emergency/dealing-disasters/disaster-types/flood/flood-prepare/pack-an-emergency-kit' },
-   { t:'Get Ready Queensland', d:'The best-designed Australian household preparedness campaign.', u:'https://getready.qld.gov.au/prepare' },
-   { t:'SA Water — Preparing for a water outage', d:'Written specifically for a water outage rather than a disaster. Fill the bath and buckets for flushing. Gives 4–5 L per person per day including hygiene.', u:'https://www.sawater.com.au/help-and-support/how-do-i-prepare-for-a-water-outage-during-planned-or-unplanned-works' },
-   { t:'Australian Red Cross — Prepare for emergencies', d:'RediPlan, the Get Prepared app and the packing checklist. No quantities at all, which is a weakness worth knowing.', u:'https://www.redcross.org.au/emergencies/prepare/' },
-   { t:'UK Be Ready — Power cuts', d:'The most thorough standalone blackout page in any jurisdiction. Covers multi-day regional outages, mains water loss, mobile mast loss. The UK has this; Australia does not.', u:'https://beready.campaign.gov.uk/be-informed-about-hazards/power-cuts/' },
-   { t:'Ready.gov — Power outages', d:'The canonical US blackout page from FEMA. Generator CO warnings, medical-device planning.', u:'https://www.ready.gov/power-outages' },
-   { t:'Ready.gov — Water', d:'1 gallon (3.8 L) per person per day for drinking and sanitation. Note this bundles in sanitation, unlike the NSW Health figure.', u:'https://www.ready.gov/water' },
-   { t:'EPA — Emergency disinfection of drinking water', d:'The authoritative dosing instructions if you must treat water yourself.', u:'https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water' },
-   { t:'WHO — Environmental health in emergencies (WASH)', d:'Water, sanitation and hygiene in infrastructure failure. Technical and standards-focused — WHO publishes no consumer litres-per-day storage figure, despite what is often claimed.', u:'https://www.who.int/teams/environment-climate-change-and-health/water-sanitation-and-health/environmental-health-in-emergencies' },
-   { t:'CDC — How to make water safe in an emergency', d:'Boiling and disinfection, and the important warning that boiling does not remove fuel, chemicals or radioactive contamination.', u:'https://www.cdc.gov/water-emergency/about/index.html' },
- ]},
- { title:'Independent websites and blogs', items:[
-   { t:'The Prepared', d:'The most evidence-driven preparedness site going. Tests products, cites sources, avoids doom.', u:'https://theprepared.com/' },
-   { t:'The Provident Prepper', d:'Practical food storage and water, family-focused, sensible.', u:'https://www.theprovidentprepper.org/' },
-   { t:'Homesteading Family', d:'Food preservation and pantry management done properly.', u:'https://homesteadingfamily.com/' },
-   { t:'Ready Nutrition', d:'Food and nutrition in emergencies, including for children.', u:'https://readynutrition.com/' },
-   { t:'Survival Mom', d:'The best family-and-children oriented preparedness writing.', u:'https://www.survivalmom.com/' },
-   { t:'Casual Preppers', d:'A podcast and site that deliberately defuses the paranoia in this space.', u:'https://www.casualpreppers.com/' },
-   { t:'r/preppers', d:'Large community. Variable quality but excellent for "has anyone actually tried this".', u:'https://www.reddit.com/r/preppers/' },
- ]},
- { title:'Podcasts to work through', items:[
-   { t:'The Survival Podcast', d:'The longest-running practical preparedness podcast. Jack Spirko on food, water, energy and household systems.', u:'https://www.thesurvivalpodcast.com/' },
-   { t:'Casual Preppers Podcast', d:'Accessible, non-alarmist, good for a family starting out.', u:'https://www.casualpreppers.com/' },
- ]},
- { title:'Watch — five channels that repay the time', items:[
-   { t:'Self Sufficient Me', d:'Australian, and the closest match to your situation of anything on YouTube: growing, storing and preserving food in this climate, without the posturing. Start here rather than with the American channels.', u:'https://www.youtube.com/@SelfSufficientMe' },
-   { t:'The Provident Prepper', d:'Food storage and water storage done methodically and cheaply, with the reasoning shown.', u:'https://www.youtube.com/@TheProvidentPrepper' },
-   { t:'Homesteading Family', d:'Preserving, pantry rotation and cooking without refrigeration, taught properly rather than filmed as a hobby.', u:'https://www.youtube.com/@HomesteadingFamily' },
-   { t:'City Prepping', d:'Mainstream and well-researched on grid-down scenarios, water storage and 72-hour planning. American, so discount the gear prices.', u:'https://www.youtube.com/@CityPrepping' },
-   { t:'The Prepared (video)', d:'The video arm of the site above — buy-once equipment tests and household systems. The least excitable channel in the genre.', u:'https://www.youtube.com/@theprepared' },
- ]},
- { title:'Printable charts and visual guides', items:[
-   { t:'Australian Warning System — what the colours mean', d:'Advice, Watch and Act, Emergency Warning: the three levels and what each obliges you to do. Ten minutes now beats working it out during a warning.', u:'https://www.nsw.gov.au/emergency/get-ready/warnings/warning-system' },
-   { t:'Australian Warning System — national site', d:'The same three-tier system explained nationally, with the icons used across fire, flood, storm and heat.', u:'https://www.australianwarningsystem.com.au/' },
-   { t:'NSW SES kit checklist — printable poster', d:'The one-page version of the kit list audited above. Print it and put it on the fridge; it is the version you will actually read.', u:'https://www.ses.nsw.gov.au/sites/default/files/2024-06/NSW-SES_Emergency-Kit-Checklist.pdf' },
-   { t:'NSW SES planning checklists by hazard', d:'Printable checklists for flood, storm, bushfire and heat, each a page long.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-planning-checklists' },
-   { t:'NSW Food Authority — the fridge and freezer timing table', d:'The chart that settles the argument: about 4 hours for a closed fridge, about 24 for a freezer, anything above 4 °C to be thrown out.', u:'https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/flood-fire-power-cut-emergencies' },
-   { t:'BOM — heatwave assessment and maps', d:'How the Bureau rates a heatwave (low, severe, extreme) and where the current ones are. Relevant to the car-as-refuge section.', u:'https://www.bom.gov.au/weather-and-climate/specialised-forecasts-and-observations/heatwave' },
- ]},
- { title:'Free legitimate books and manuals', items:[
-   { t:'Where There Is No Doctor — Hesperian HealthWiki', d:'The standard health manual for settings without medical infrastructure. Free full text online; the PDF download path is now behind an email form, so HealthWiki is the reliable route.', u:'https://en.hesperian.org/hhg/Where_There_Is_No_Doctor_Series' },
-   { t:'Where There Is No Dentist — Hesperian HealthWiki', d:'Dental emergencies without a dentist. Free full text.', u:'https://en.hesperian.org/hhg/Where_There_Is_No_Dentist' },
-   { t:'A Community Guide to Environmental Health — Hesperian', d:'Water, sanitation and waste when infrastructure fails. Directly relevant to a no-water fortnight.', u:'https://en.hesperian.org/hhg/A_Community_Guide_to_Environmental_Health' },
-   { t:'Better Health Channel — Food safety and storage', d:'Australian guidance on what to keep and throw out when the fridge fails.', u:'https://www.betterhealth.vic.gov.au/health/healthyliving/food-safety-and-storage' },
-   { t:'Food Standards Australia New Zealand', d:'The regulator behind Australian food-safety advice.', u:'https://www.foodstandards.gov.au/' },
- ]},
-];
-
-// Public build: local holdings deliberately omitted — they identify a region.
-const BOOKS_ALL = [
-  { t:'Australian Bushcraft', a:'Richard Graves', d:'Australian-specific bush skills. The best single borrow on this list.' },
-  { t:'Bushcraft 1: Australian traditional bush crafts', a:'Ron Edwards', d:'Making and mending things by hand, from an Australian craftsman.' },
-  { t:'Bushcraft 2', a:'Ron Edwards', d:'Second volume of Australian traditional crafts.' },
-  { t:'Essential Off-Grid Survival Projects', a:'Ky Furneaux', d:'Australian author, practical projects.' },
-  { t:'The Australia Survival Guide', a:'George Ivanoff', d:'Written for younger readers — one to keep for when the children are older.' },
-  { t:'SAS Survival Handbook', a:'John "Lofty" Wiseman', d:'The reference standard for practical survival.' },
-  { t:'The Knowledge', a:'Lewis Dartnell', d:'How to rebuild the fundamentals from scratch. Systems thinking rather than gear.' },
-  { t:'Bushcraft 101', a:'Dave Canterbury', d:'Field skills, plainly taught.' },
-  { t:'The Encyclopedia of Country Living', a:'Carla Emery', d:'A thousand pages on feeding a household without infrastructure.' },
-  { t:'Emergency Food Storage & Survival Handbook', a:'Peggy Layton', d:'Food storage as a working pantry rather than a bunker.' },
-  { t:"The Prepper's Water Survival Guide", a:'Daisy Luther', d:'Water storage, treatment and sourcing — the constraint that binds this plan.' },
-  { t:'Survival Theory', a:'Jonathan Hollerman', d:'Planning-led survival, not gear-led.' },
-  { t:'The Resilient Farm and Homestead', a:'Ben Falk', d:'Whole-system homestead design.' },
-  { t:'Reclaiming the Urban Commons', a:'Rose & Gaynor', d:'Growing food in shared and unlikely spaces.' },
-  { t:'The Preserving Garden', a:'Jo Turner', d:'Preserving what you grow or buy.' },
-  { t:'Practical Projects for Self-Sufficiency', a:'Peterson & Schmidt', d:'Build-it-yourself household systems.' },
-  { t:'Mental Health First Aid Manual', a:'MHFA Australia', d:'A fortnight in the dark tests people.' },
-  { t:'Australian Red Cross First Aid', a:'Australian Red Cross', d:'Australian-specific first aid. Worth owning physically.' },
-];
-const chip = txt => `<span style="font-size:.72rem;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)">${txt}</span>`;
-const bookRow = (b, actions) => `<div class="resitem" style="cursor:default">
-  <div class="rt">${b.t}</div>
-  <div class="rd">${b.a} — ${b.d}</div>
-  <div class="ru">${actions}</div></div>`;
-
-document.getElementById('resources').innerHTML =
-  RESOURCE_GROUPS.map(g=>`<div class="resgroup"><h3>${g.title}</h3>` +
-    g.items.map(i=>`<a class="resitem" href="${i.u}" target="_blank" rel="noopener">
-      <div class="rt">${i.t}</div><div class="rd">${i.d}</div><div class="ru">${i.u}</div></a>`).join('') +
-    `</div>`).join('') +
-
-  `<div class="resgroup"><h3>Books — borrow free or buy cheap</h3>
-    <p class="rd" style="margin:0 0 10px;color:#9aa79b">Most Australian public library networks will borrow these in at no cost,
-    and will often buy a title they do not hold if you ask. Booko compares new and used prices across retailers.
-    Each title links to a live price comparison.</p>
-    ${BOOKS_ALL.map(b=>`<div class="resitem" style="cursor:default">
-      <div class="rt">${b.t}</div>
-      <div class="rd">${b.a} — ${b.d}</div>
-      <div class="ru"><a class="rlink" href="${BOOKO(b.t)}" target="_blank" rel="noopener">Compare new and used prices</a></div>
-    </div>`).join('')}</div>`;
-
-// ---- apps ----
-// Verified 30 Nov 2026 by reading each Play Store listing (og:title) for its
-// package id. Anything that could not be verified is listed as unavailable
-// rather than linked, so no entry here is a guess.
-const APPS = [
- { title:'Install these — the ones that matter in NSW', note:'Two of these are what you would actually use in a blackout or a fire.', items:[
-  { t:'Emergency Plus', p:'com.threesixtyentertainment.nesn', why:'Free, made by Australian emergency services. Shows your GPS coordinates and what3words so a 000 call can give an exact location — the most useful app on this list, and the one that still works when nothing else does.', tag:'essential' },
-  { t:'Hazards Near Me NSW', p:'au.gov.nsw.rfs.firesnearme.nsw', why:'The NSW RFS app, and the one APSL lists as "Fires Near Me NSW" — that name no longer exists, the app was renamed and this is it. Carries bushfire, flood and storm warnings, including NSW SES alerts.', tag:'essential' },
-  { t:'BOM Weather', p:'au.gov.bom.metview', why:'Official forecasts, radar and warnings from the Bureau of Meteorology. Not on the APSL list and it should be — this is the app that tells you a severe system is coming before an alert fires.', tag:'missing from the list' },
-  { t:'Snap Send Solve', p:'com.outware.snapsendsolve', why:'Reports a problem to the right authority — fallen tree, damaged road, blocked drain — with a photo and location. Recovery phase, not the emergency itself.', tag:'recovery' },
- ]},
- { title:'Only if you travel interstate', note:'Single-state warning apps. On a phone in Dubbo they show nothing useful, and none of them replaces Hazards Near Me.', items:[
-  { t:'VicEmergency', p:'com.naturallybeing.fireready', why:'Victoria. Warnings, incident map, Fire Danger Ratings.', tag:'VIC' },
-  { t:'Alert SA', p:'au.gov.sa.safecom.alertsa', why:'South Australia. Official warnings and incidents.', tag:'SA' },
-  { t:'SES Assistance QLD', p:'au.gov.qld.emergency.incident.ses.assistance', why:'Queensland SES. Assistance requests and warnings.', tag:'QLD' },
-  { t:'Emergency WA', p:'au.gov.wa.dfes.emergencywa', why:'Western Australia. Warnings, incidents and total fire bans.', tag:'WA' },
-  { t:'TasALERT', p:'au.gov.tas.alert.app', why:'Tasmania. Official emergency warnings.', tag:'TAS' },
- ]},
- { title:'Optional', note:'', items:[
-  { t:'Fires Near Me Australia', p:'au.gov.nsw.rfs.firesnearme.national', why:'National bushfire view from the NSW RFS. Overlaps Hazards Near Me heavily — worth it only if you drive across state lines in fire season.', tag:'optional' },
-  { t:'GoodSAM Responder', p:'com.goodsam.responder', why:'Alerts you to a nearby cardiac arrest so you can start CPR before an ambulance arrives. It is a UK scheme (publisher GoodSAM LTD) and only works where the local ambulance service has enrolled — do not assume it is live in Dubbo.', tag:'check first' },
- ]},
-];
-
-const NOT_AN_APP = [
- { t:'ePrepared', why:'No app on Google Play. The name refers to a Western Australian local-government document-storage program run as a web tool. The underlying task is worth doing — scan your documents, keep a copy off-site — but there is nothing to install.' },
- { t:'NT Public Safety', why:'A real app, but iOS only (au.gov.nt.pfes.ntpublicsafety). No Google Play listing, so on Android the only sources are third-party APK mirrors — never sideload a government app from one.' },
- { t:'VandalTrak', why:'Not on Google Play, and it is a graffiti and vandalism reporting tool rather than an emergency app. Nothing lost.' },
- { t:'APSL — The Pulse, The Vanguards, the Threat Assessment Matrix, Website Alerts', why:'Web pages and a Facebook page, not applications. "Website Alerts" is marked coming soon on the source page. Open them in the browser and add to the home screen if you want them one tap away.' },
- { t:'Fires Near Me NSW', why:'No longer exists under that name — it became Hazards Near Me NSW, the entry in the first group above. The store listing for the old name is gone, which is why searching for it comes up empty.' },
-];
-
-const playUrl = p => 'https://play.google.com/store/apps/details?id=' + p;
-
-document.getElementById('apps').innerHTML =
-  APPS.map(g => `<div class="resgroup"><h3>${g.title}</h3>` +
-    (g.note ? `<p class="rd" style="margin:0 0 10px">${g.note}</p>` : '') +
-    g.items.map(a => `<div class="resitem" style="cursor:default">
-      <div class="rt">${a.t} ${chip(a.tag)}</div>
-      <div class="rd">${a.why}</div>
-      <div class="ru"><a class="rlink" href="${playUrl(a.p)}" target="_blank" rel="noopener">Open in Google Play</a>
-      &nbsp;·&nbsp; <code style="font-size:.72rem;color:#7d8a7e">${a.p}</code></div>
-    </div>`).join('') + `</div>`).join('') +
-  `<div class="resgroup"><h3>On the APSL list, but there is nothing to install</h3>
-    ${NOT_AN_APP.map(n => `<div class="resitem" style="cursor:default">
-      <div class="rt">${n.t}</div><div class="rd">${n.why}</div>
-    </div>`).join('')}</div>`;
-
-// ---- safety ----
-document.getElementById('safety').innerHTML = `
-<b>Specific to Elias (2) and Sylvie (4)</b>
-<ul>
-<li><b>Grind the almonds.</b> Whole nuts are a choking hazard under 5. The plan labels them "ground" for this reason — crush them into the porridge.</li>
-<li><b>Corn chips: crush them for the children.</b> Hard, sharp edges are a choking risk at 2, and the plan serves them chips on three lunches. Crush the children's portion into the beans or salsa so it goes soft, and hand over a spoon rather than the bag. Do not substitute rice cakes — there are only 50 g spare in the stock. Plain rice crackers (100 g) and vege chips (320 g) are genuinely unused if you want something else soft.</li>
-<li><b>Cut, do not hand over.</b> Sultanas, crackers and bars should be broken small for Elias. No whole grapes, no whole nuts, no hard raw carrot.</li>
-<li><b>Watch the salt.</b> Tinned beans, soup mixes, salsa and chips are all high-sodium. Do not add salt to the children's portions, drain and rinse the tins where the plan allows, and keep the children's serves to the stated weights.</li>
-<li><b>Kids eat less than this plan assumes on a bad day — and that is margin, not a loss.</b> The plan already sits 2% under the household's notional requirement, so uneaten food is the only buffer there is. Nothing is gained by forcing the last spoonful.</li>
-</ul>
-<b>Metho and the Trangia</b>
-<ul>
-<li><b>Methylated spirits is poisonous and looks exactly like water or white wine.</b> With a 2-year-old and a 4-year-old in the house, never decant metho into a drink bottle, cup or jar — the classic accident. Keep it in its original container, labelled, out of reach.</li>
-<li><b>Never refuel a burner that is lit or still warm.</b> The flame is often invisible in daylight; pour when cold and outdoors, and wait.</li>
-<li><b>Outdoors only,</b> same as the butane stove. A spirit burner in a closed room produces carbon monoxide without the smell that would warn you.</li>
-<li><b>Use methylated spirit at 70% alcohol or better.</b> Methanol gives less soot but toxic fumes — Trangia's own guidance says avoid relying on it.</li>
-<li><b>It is the slow stove.</b> Expect roughly twice the cooking time of the butane jet, so put the rice on earlier rather than at the last minute.</li>
-<li><b>Two Trangias means two burners</b> — a spare wick assembly is the part that fails, and they cost very little.</li>
-</ul>
-<b>The car as a heat refuge</b>
-<ul>
-<li><b>Aircon in a blackout is a real option, with conditions.</b> Engine running, in the open — never in a garage, carport or under a carport roof. Carbon monoxide from an idling engine has killed people doing exactly this.</li>
-<li><b>An adult stays with the children.</b> Never leave a child in a parked car, engine on or off, in an Australian summer.</li>
-<li><b>Windows up only while the engine runs.</b> If you turn it off, get out — a closed car climbs past 50 °C within minutes.</li>
-<li><b>Heat illness in a 2-year-old arrives quietly.</b> Flushed skin, sleepiness, refusing water, or no wet nappy for hours. Cool first, cool fast, and treat refusal to drink as the alarm.</li>
-<li><b>Idling burns the fuel you might need to leave.</b> Both tanks are full, but at roughly a litre an hour the refuge is an hour-at-a-time measure, not an afternoon one.</li>
-</ul>
-<b>Using the one burner</b>
-<ul>
-<li>Butane stoves go <b>outdoors only</b> — never in a closed room, garage or tent.</li>
-<li>Store cartridges cool, away from heat and ignition. Never seal one inside a tub.</li>
-<li>Use the absorption method everywhere: rice 1 : 2 water, pasta 1 : 1.8, lid on, lowest flame that keeps it simmering. That is what keeps cooking water at ~1 L a day.</li>
-<li>Never rinse tinned beans. The liquid is water you already own and flavour you cannot buy.</li>
-<li>Rehydrate nothing you do not have to. Soaking uses drinking water.</li>
-</ul>
-<b>The toilet when the water is off</b>
-<ul>
-<li><b>You have the kit.</b> A lidded bucket and heavy-duty bags is exactly the recommended setup — a 15–20 L watertight container with a snug lid, lined with a bag, disinfectant after each use. You already own every part of it.</li>
-<li><b>Line it, use it, tie it off, lid it, store it outside in the shade.</b> Do not leave it open indoors, and not where the children can reach it.</li>
-<li><b>Hands matter more than the bucket.</b> Sanitiser and soap after every use. This is the single most likely route to gastro in a no-water fortnight, and gastro is what breaks the water allocation.</li>
-<li><b>Put used bags in the rubbish stream, not the garden.</b> You have garbage bags and a fortnight of a hot shed — keep them sealed and away from the house.</li>
-</ul>
-<b>Water discipline</b>
-<ul>
-<li>Wash up by scraping, then one small bowl of hot water for the whole sink — about ${STOCK.washL} L a day in this plan.</li>
-<li>Do not use the 12 L of soy and almond milk as a water substitute for drinking; it is food.</li>
-<li>The two 20 L collapsible containers hold water you buy, not water you find.</li>
-</ul>`;
-
-document.getElementById('foot').innerHTML = `
-Plan arithmetic: ${Math.round(totalKcal).toLocaleString()} kcal over 14 days against ${Math.round(needAll).toLocaleString()} needed
-(${pct(totalKcal,needAll)}%). Cooking water ${totalCookWater.toFixed(1)} L + drinking ${(drink*14).toFixed(1)} L +
-hygiene ${(hygiene*14).toFixed(1)} L = <b>${totalWater.toFixed(1)} L</b>. Burner time ${Math.round(totalFuel)} min of
-${Math.round(fuelAvail)} available.<br><br>
-Energy targets are adult maintenance estimates (Josh 2,600, Kristy 2,100) and age-based estimates for a 2-year-old (1,050) and a
-4-year-old (1,300) — real needs vary with activity, temperature and appetite. Ingredient energy values are typical per-100 g figures,
-not read from the packs. Several pack sizes were inferred from unit price and are still unconfirmed: bottle size (assumed 10 L),
-John West "Value" tuna count, muesli and granola bar counts, almonds and cracker pack weights.
-<b>If the water bottles are not 10 L, the water verdict changes and you should re-check it.</b>
-This is a planning aid, not medical or dietetic advice.`;
-
-renderWater(); renderBuy();
-</script>
-</body>
-</html>
+   Object.assign(breakfast,A("sultanas",30,25,0,0));
+   ms.push(meal(d+1,hot?"Cooked porridge, smooth peanut butter":"Softened cereal and smooth peanut butter",breakfast,hot,hot?12:0));
+   const bean=pick(["baked_beans","four_bean","chickpeas","four_bean","baked_beans","chickpeas","four_bean"],d);
+   const lunch={...A(bean,190,160,95,115),...A("crackers",85,70,0,0),...A("peanut_butter",24,20,10,12)};
+   // children use mashed legumes, not crackers; no-cook safe ready-to-eat beans only.
+   if(rem.fruit_salad>=825&&d%2===0)Object.assign(lunch,A("fruit_salad",210,190,120,150));
+   else Object.assign(lunch,A("tomatoes",100,90,60,80));
+   ms.push(meal(d+1,"Ready-to-eat beans, mashed for children; adult crackers",lunch,false,0));
+   let dinner={};const protein=pick(["tuna","four_bean","baked_beans","chickpeas","tuna","four_bean","baked_beans"],d);
+   if(hot){
+      const starch=(d%4===1&&rem.pasta>=350)?"pasta":"rice";
+      Object.assign(dinner,A(starch,180,145,70,95),A(protein,130,110,55,70),A("oil",25,20,8,10));
+      if(rem.mixed_veg>=420)Object.assign(dinner,A("mixed_veg",140,130,60,90));
+      else Object.assign(dinner,A("tomatoes",130,110,60,80));
+   }else{
+      Object.assign(dinner,A(protein,200,180,90,120),A("crackers",100,85,0,0),A("peanut_butter",30,24,12,14));
+      if(rem.mixed_veg>=420)Object.assign(dinner,A("mixed_veg",130,110,75,90));
+      else Object.assign(dinner,A("tomatoes",130,110,65,80));
+   }
+   ms.push(meal(d+1,hot?"Cook fresh grain, protein and vegetables":"Ready-to-eat protein and soft vegetables",dinner,hot,hot?30:0));
+   const snack={...A("almonds",25,20,0,0),...A("corn_chips",45,35,0,0)};
+   if(rem.puree>=180)Object.assign(snack,A("puree",0,0,90,90));
+   else if(rem.fruit_salad>=825)Object.assign(snack,A("fruit_salad",150,130,80,110));
+   else Object.assign(snack,A("peanut_butter",15,12,8,10));
+   ms.push(meal(d+1,"Adult snacks; soft child snacks",snack,false,0));
+   const extra=hot?{...A("oats",55,25,20,30),...A("oil",12,7,3,4)}:{...A("crackers",60,35,0,0),...A("peanut_butter",20,15,10,12)};
+   ms.push(meal(d+1,hot?"Fresh small oat meal":"Additional ready-to-eat snack",extra,hot,hot?10:0));
+   const dk=P.map((p,i)=>ms.reduce((a,m)=>a+m.kcals[i],0));
+   dk.forEach((n,i)=>totals[i]+=n);
+   const cw=ms.reduce((a,m)=>a+m.water,0)+(hot?0:0.6); // no-cook softening allowance; extra water is a planning assumption
+   const fm=ms.reduce((a,m)=>a+m.fuel,0);water+=cw;fuel+=fm;
+   days.push({day:d+1,meals:ms,kcal:dk,water:cw,fuel:fm});
+ }
+ return {days,rem,opened,totals,water,fuel,deficits};
+};(function browser(){
+ const $=id=>document.getElementById(id), esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), f=n=>Number(n).toFixed(1), key="blackout-kitchen-audit-v2";
+ let cfg=JSON.parse(JSON.stringify(DEFAULT));try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&saved.private===DEFAULT.private)cfg={...cfg,...saved};}catch{}
+ function save(){try{localStorage.setItem(key,JSON.stringify(cfg));$("saveStatus").textContent="Saved on this browser only";}catch{$("saveStatus").textContent="Local storage unavailable; export a copy";}}
+ function num(el,callback){el.addEventListener("change",()=>{callback(Math.max(0,Number(el.value)||0));save();render();});}
+ function setup(){
+   $("intro").textContent=cfg.private?"Private preloaded order estimates • 1 Dec 2026 • not collected/verified by software":"Public blank planner • enter your own household data locally • no personal inventory supplied";
+   $("controls").innerHTML=[["sealed","Sealed safe water (L)"],["filled","Actually filled safe containers (L)"],["containerCapacity","Empty/refillable capacity (L)"],["drink","Drinking benchmark (L/day)"],["hygiene","Hand/body washing (L/day; estimate)"],["dishes","Dishwashing/food prep (L/day; estimate)"],["extra","Dental/cleaning/other (L/day; estimate)"],["cartridges","Cartridges"],["grams","Fuel grams per cartridge"],["rate","Rated consumption g/hour"]].map(([k,label])=>`<label>${label}<input type=number min=0 step=any id="c_${k}" value="${cfg[k]}"></label>`).join("");
+   for(const k of ["sealed","filled","containerCapacity","drink","hygiene","dishes","extra","cartridges","grams","rate"])num($("c_"+k),v=>cfg[k]=v);
+   $("mode").value=cfg.mode;$("mode").onchange=()=>{cfg.mode=$("mode").value;save();render();};
+   $("soy").checked=cfg.soySafe;$("soy").onchange=()=>{cfg.soySafe=$("soy").checked;save();render();};
+   $("people").innerHTML=cfg.people.map((p,i)=>`<label>${esc(p.name)} — planning kcal/day (not a prescription)<input type=number min=0 step=50 id="p${i}" value="${p.kcal}"></label>`).join("");
+   cfg.people.forEach((p,i)=>num($("p"+i),v=>p.kcal=v));
+   $("inventory").innerHTML=Object.entries(cfg.items).map(([id,it])=>`<tr><td>${esc(it.name)}<small>${esc(it.source)}</small></td><td><input aria-label="${esc(it.name)} usable ${it.unit}" type=number min=0 step=any id="i_${id}" value="${it.stock}"> ${it.unit}</td><td><input aria-label="${esc(it.name)} kcal per 100" type=number min=0 step=any id="k_${id}" value="${it.kcal}"></td><td><input aria-label="${esc(it.name)} pack size" type=number min=0 step=any id="z_${id}" value="${it.pack}"></td><td><input aria-label="${esc(it.name)} earliest expiry" type=date id="e_${id}" value="${esc(cfg.dates[id]||"")}"></td></tr>`).join("");
+   for(const id of Object.keys(cfg.items)){num($("i_"+id),v=>cfg.items[id].stock=v);num($("k_"+id),v=>cfg.items[id].kcal=v);num($("z_"+id),v=>cfg.items[id].pack=v);$("e_"+id).onchange=()=>{cfg.dates[id]=$("e_"+id).value;save();render();};}
+   $("checks").innerHTML=CHECKLIST.map((s,i)=>`<label class="check"><input type=checkbox id="check${i}" ${cfg.checks.includes(i)?"checked":""}>${esc(s)}</label>`).join("");
+   CHECKLIST.forEach((s,i)=>{$("check"+i).onchange=()=>{cfg.checks=$("check"+i).checked?[...new Set([...cfg.checks,i])]:cfg.checks.filter(x=>x!==i);save();render();};});
+   $("export").onclick=()=>{const blob=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="blackout-kitchen-private-settings.json";a.click();URL.revokeObjectURL(a.href);};
+   $("import").onchange=async()=>{try{const d=JSON.parse(await $("import").files[0].text());for(const id of Object.keys(cfg.items)){if(d.items?.[id])for(const k of ["stock","pack","kcal"]){const v=Number(d.items[id][k]);if(Number.isFinite(v)&&v>=0)cfg.items[id][k]=v;}}for(const k of ["sealed","filled","containerCapacity","drink","hygiene","dishes","extra","cartridges","grams","rate"]){const v=Number(d[k]);if(Number.isFinite(v)&&v>=0)cfg[k]=v;}if(Array.isArray(d.people))cfg.people.forEach((p,i)=>{const n=Number(d.people[i]?.kcal);if(Number.isFinite(n)&&n>=0)p.kcal=n;});cfg.soySafe=d.soySafe===true;cfg.mode=d.mode==="nocook"?"nocook":"cook";cfg.dates=Object.fromEntries(Object.entries(d.dates||{}).filter(([k,v])=>cfg.items[k]&&typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)));cfg.checks=Array.isArray(d.checks)?d.checks.filter(n=>Number.isInteger(n)&&n>=0&&n<CHECKLIST.length):[];save();setup();render();}catch{$("saveStatus").textContent="Invalid settings file";}};
+   $("print").onclick=()=>{document.querySelectorAll("details").forEach(e=>e.open=true);window.print();};
+   $("reset").onclick=()=>{if(confirm("Reset locally saved planner settings?")){cfg=JSON.parse(JSON.stringify(DEFAULT));save();setup();render();}};
+ }
+ function render(){
+   const r=ENGINE(cfg), supply=cfg.sealed+Math.min(cfg.filled,cfg.containerCapacity), potential=cfg.sealed+cfg.containerCapacity, need=14*(cfg.drink+cfg.hygiene+cfg.dishes+cfg.extra)+r.water, budget=cfg.rate>0?cfg.cartridges*cfg.grams/cfg.rate*60*0.9:0;
+   const target=cfg.people.reduce((a,p)=>a+p.kcal,0)*14, eaten=r.totals.reduce((a,b)=>a+b,0);
+   $("status").innerHTML=`<div class="grid"><article><small>Sealed + actually filled</small><strong>${f(supply)} L</strong>Potential ${f(potential)} L</article><article><small>Editable all-use scenario</small><strong>${f(need)} L</strong>${supply>=need?"Arithmetic coverage only":f(need-supply)+" L scenario shortfall"}</article><article><small>Energy offered (estimated)</small><strong>${Math.round(eaten).toLocaleString()} kcal</strong>${target?Math.round(eaten/target*100)+"% of entered targets":"Enter targets"}</article><article><small>Fuel scenario</small><strong>${r.fuel} / ${Math.round(budget)} min</strong>${r.fuel>budget?"Shortfall":"Not physically tested"}</article></div><p class="warning">Not certified ready. ${r.deficits.length} ingredient shortfalls in this menu; ${cfg.checks.length}/${CHECKLIST.length} checks reported complete. A green number cannot establish nutritional or hygiene safety.</p>`;
+   $("water").innerHTML=`<p>NSW pantry benchmark: 168 L for four over 14 days. This is separate from the editable model. WHO immediate emergency service benchmark: 420 L; broader minimum: 840 L, not domestic purchasing targets. Cooking/softening estimate ${f(r.water)} L; drinking ${f(cfg.drink*14)} L; other water ${f((cfg.hygiene+cfg.dishes+cfg.extra)*14)} L. Current supply at model average: ${need>0?f(supply/(need/14)):"—"} days. Heat/illness scenario (+50% drinking, illustrative only): ${f(need+cfg.drink*7)} L. Do not ration hydration; seek safe resupply/relocation before a shortage.</p>`;
+   $("nutrition").innerHTML=`<table><thead><tr><th>Person</th><th>Average kcal/day</th><th>Entered target</th><th>Difference/day</th></tr></thead><tbody>${cfg.people.map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${Math.round(r.totals[i]/14)}</td><td>${p.kcal||"Not set"}</td><td>${p.kcal?Math.round(r.totals[i]/14-p.kcal):"—"}</td></tr>`).join("")}</tbody></table><p>Estimates only. Targets are not individual clinical requirements. Protein, fats, fibre, sodium, micronutrients, actual drained yields, mercury and breastfeeding needs are not yet calculated; do not treat this as a complete diet. FSANZ uses 75 g as a reference fish portion for children up to six; check species-specific limits. Check actual milk and allergens. Offer children food responsively, not fixed quotas.</p>`;
+   $("days").innerHTML=r.days.map(d=>`<details><summary>Day ${d.day} · ${Math.round(d.kcal.reduce((a,b)=>a+b,0))} kcal · ${f(d.water)} L recipe water · ${d.fuel} min estimated</summary>${d.meals.map(m=>`<article><h3>${esc(m.name)}</h3>${m.rows.map((row,i)=>`<p><b>${esc(cfg.people[i].name)}</b>: ${Object.entries(row).map(([id,q])=>esc(cfg.items[id].name)+" "+q+" "+cfg.items[id].unit).join(", ")||"No allocation — check stock"} · ${Math.round(m.kcals[i])} kcal</p>`).join("")}${m.packages.length?`<small>Open now: ${m.packages.filter(p=>p.packs>0).map(p=>esc(cfg.items[p.id].name)+" × "+p.packs+(p.discard?" (up to "+Math.round(p.discard)+" "+cfg.items[p.id].unit+" unallocated; discard if not safely eaten now)":"")).join("; ")}</small>`:""}</article>`).join("")}</details>`).join("");
+   $("shortages").innerHTML=r.deficits.length?`<p class=warning>Menu is incomplete; use remaining suitable stock or arrange resupply. Do not assume missing portions are replaced.</p><details><summary>${r.deficits.length} requested portions not fully supplied</summary>${r.deficits.map(x=>`<p>Day ${x.day}: ${esc(cfg.items[x.item].name)} — ${x.missing} ${cfg.items[x.item].unit} short</p>`).join("")}</details>`:"<p>No modeled stock overdraw. Actual quantities and safe preparation still need confirmation.</p>";
+   $("remaining").innerHTML=Object.entries(r.rem).map(([id,v])=>`<tr><td>${esc(cfg.items[id].name)}</td><td>${Math.round(v)} ${cfg.items[id].unit}</td></tr>`).join("");
+   const dated=Object.entries(cfg.dates).filter(([id,v])=>v&&cfg.items[id]).sort((a,b)=>a[1].localeCompare(b[1]));$("rotation").innerHTML=dated.length?dated.map(([id,v])=>`<p>${esc(v)} — ${esc(cfg.items[id].name)} (check use-by vs best-before)</p>`).join(""):"<p>Enter actual printed dates in the inventory. No estimated expiry is assigned.</p>";
+   $("safety").innerHTML=SAFETY.map(([t,b])=>`<details open><summary>${esc(t)}</summary><p>${esc(b)}</p></details>`).join("");
+   $("sources").innerHTML=REFS.map(([t,u])=>`<p><a href="${u}" rel="noopener noreferrer">${esc(t)}</a></p>`).join("");
+ }
+ setup();render();
+})();</script></body></html>
