@@ -405,7 +405,7 @@ function renderSpirit(){
 }
 const ms = document.getElementById('ms');
 ms.value = Math.round(STOCK.methoL*1000);
-ms.addEventListener('input', renderSpirit);
+ms.addEventListener('input', () => { renderSpirit(); renderBuy(); });
 renderSpirit();
 
 // ---- day cards ----
@@ -448,6 +448,11 @@ function renderBuy(){
   const short = Math.max(0, totalWater - L);
   const exactly = Math.ceil(short/PACK.litres);
   const safe = Math.max(0, Math.ceil((hotWater - L)/PACK.litres));
+  const msMl = +document.getElementById('ms').value;
+  const methoGap = Math.max(0, methoNeeded - msMl);
+  const methoLine = methoGap>0
+    ? `<li><span class="gap">Methylated spirits — ${Math.ceil(methoGap/500)*0.5} L more</span>. You have ${(msMl/1000).toFixed(2)} L; the Trangia needs about ${(methoNeeded/1000).toFixed(1)} L to cook the whole fortnight. A 2 L container is the cheapest resilience on this page.</li>`
+    : `<li><b>Methylated spirits: ${(msMl/1000).toFixed(1)} L covers the Trangia for the full fortnight,</b> so the butane is not a dependency.</li>`;
   document.getElementById('buy').innerHTML = safe>0
     ? `<div class="notes" style="border-left-color:var(--bad)"><b>The only gap that matters: water.</b>
         <ul><li><span class="gap">${safe} × ${PACK.label} (${safe*PACK.litres} L) — ${money(safe*PACK.price)}</span>. That is ${L + safe*PACK.litres} L total, enough for the plan (${totalWater.toFixed(0)} L) with summer margin (${hotWater.toFixed(0)} L at +25% drinking).</li>
@@ -455,8 +460,10 @@ function renderBuy(){
         <li>Per litre: this pack is $0.55/L, a 10 L branded bottle is about $0.47/L and a supermarket 10 L box is $0.70/L. The 1.5 L bottles are better value than the 10 L boxes and far easier to carry, pour and put in a grab bag.</li>
         <li><b>Everything else is sufficient.</b> Food (${pct(totalKcal,needAll)}% of 14-day need), fuel (${pct(totalFuel,fuelAvail)}% of budget) and the stove are already covered by what you ordered.</li>
         <li>You have a can opener, which was the one hard gap in the equipment list.</li>
-        <li><b>Hygiene is now complete:</b> toilet paper, kitchen tidy bags, wipes, sanitiser and soap you already own.</li></ul></div>`
-    : `<div class="banner ok">Water covers the full 14 days at this level, including summer heat. No purchase needed.</div>`;
+        <li><b>Hygiene is now complete:</b> toilet paper, kitchen tidy bags, wipes, sanitiser and soap you already own.</li>
+        ${methoLine}</ul></div>`
+    : `<div class="banner ok">Water covers the full 14 days at this level, including summer heat.${methoGap>0?' The second heat source is still short — see below.':' No purchase needed.'}</div>` +
+      (methoGap>0 ? `<div class="notes"><b>The one remaining gap: Trangia fuel.</b><ul>${methoLine}</ul></div>` : '');
 }
 ws.addEventListener('input', renderBuy);
 
