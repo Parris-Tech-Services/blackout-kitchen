@@ -123,6 +123,10 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
 <p class="sub" style="margin:-4px 0 6px">Deeper reading, listening and watching — official guidance first, then independent material.</p>
 <div id="resources"></div>
 
+<h2>Apps</h2>
+<p class="sub" style="margin:-4px 0 6px">Verified against the Google Play listing on 30 Nov 2026. Each entry shows its package name so you can check it is the official one — state emergency apps are easy to impersonate.</p>
+<div id="apps"></div>
+
 <h2>Cook and feed safely</h2>
 <div class="notes" id="safety"></div>
 
@@ -574,6 +578,54 @@ document.getElementById('resources').innerHTML =
       <div class="rt">${b.t}</div>
       <div class="rd">${b.a} — ${b.d}</div>
       <div class="ru"><a class="rlink" href="${BOOKO(b.t)}" target="_blank" rel="noopener">Compare new and used prices</a></div>
+    </div>`).join('')}</div>`;
+
+// ---- apps ----
+// Verified 30 Nov 2026 by reading each Play Store listing (og:title) for its
+// package id. Anything that could not be verified is listed as unavailable
+// rather than linked, so no entry here is a guess.
+const APPS = [
+ { title:'Install these — the ones that matter in NSW', note:'Two of these are what you would actually use in a blackout or a fire.', items:[
+  { t:'Emergency Plus', p:'com.threesixtyentertainment.nesn', why:'Free, made by Australian emergency services. Shows your GPS coordinates and what3words so a 000 call can give an exact location — the most useful app on this list, and the one that still works when nothing else does.', tag:'essential' },
+  { t:'Hazards Near Me NSW', p:'au.gov.nsw.rfs.firesnearme.nsw', why:'The NSW RFS app, and the one APSL lists as "Fires Near Me NSW" — that name no longer exists, the app was renamed and this is it. Carries bushfire, flood and storm warnings, including NSW SES alerts.', tag:'essential' },
+  { t:'BOM Weather', p:'au.gov.bom.metview', why:'Official forecasts, radar and warnings from the Bureau of Meteorology. Not on the APSL list and it should be — this is the app that tells you a severe system is coming before an alert fires.', tag:'missing from the list' },
+  { t:'Snap Send Solve', p:'com.outware.snapsendsolve', why:'Reports a problem to the right authority — fallen tree, damaged road, blocked drain — with a photo and location. Recovery phase, not the emergency itself.', tag:'recovery' },
+ ]},
+ { title:'Only if you travel interstate', note:'Single-state warning apps. On a phone in Dubbo they show nothing useful, and none of them replaces Hazards Near Me.', items:[
+  { t:'VicEmergency', p:'com.naturallybeing.fireready', why:'Victoria. Warnings, incident map, Fire Danger Ratings.', tag:'VIC' },
+  { t:'Alert SA', p:'au.gov.sa.safecom.alertsa', why:'South Australia. Official warnings and incidents.', tag:'SA' },
+  { t:'SES Assistance QLD', p:'au.gov.qld.emergency.incident.ses.assistance', why:'Queensland SES. Assistance requests and warnings.', tag:'QLD' },
+  { t:'Emergency WA', p:'au.gov.wa.dfes.emergencywa', why:'Western Australia. Warnings, incidents and total fire bans.', tag:'WA' },
+  { t:'TasALERT', p:'au.gov.tas.alert.app', why:'Tasmania. Official emergency warnings.', tag:'TAS' },
+ ]},
+ { title:'Optional', note:'', items:[
+  { t:'Fires Near Me Australia', p:'au.gov.nsw.rfs.firesnearme.national', why:'National bushfire view from the NSW RFS. Overlaps Hazards Near Me heavily — worth it only if you drive across state lines in fire season.', tag:'optional' },
+  { t:'GoodSAM Responder', p:'com.goodsam.responder', why:'Alerts you to a nearby cardiac arrest so you can start CPR before an ambulance arrives. It is a UK scheme (publisher GoodSAM LTD) and only works where the local ambulance service has enrolled — do not assume it is live in Dubbo.', tag:'check first' },
+ ]},
+];
+
+const NOT_AN_APP = [
+ { t:'ePrepared', why:'No app on Google Play. The name refers to a Western Australian local-government document-storage program run as a web tool. The underlying task is worth doing — scan your documents, keep a copy off-site — but there is nothing to install.' },
+ { t:'NT Public Safety', why:'A real app, but iOS only (au.gov.nt.pfes.ntpublicsafety). No Google Play listing, so on Android the only sources are third-party APK mirrors — never sideload a government app from one.' },
+ { t:'VandalTrak', why:'Not on Google Play, and it is a graffiti and vandalism reporting tool rather than an emergency app. Nothing lost.' },
+ { t:'APSL — The Pulse, The Vanguards, the Threat Assessment Matrix, Website Alerts', why:'Web pages and a Facebook page, not applications. "Website Alerts" is marked coming soon on the source page. Open them in the browser and add to the home screen if you want them one tap away.' },
+ { t:'Fires Near Me NSW', why:'No longer exists under that name — it became Hazards Near Me NSW, the entry in the first group above. The store listing for the old name is gone, which is why searching for it comes up empty.' },
+];
+
+const playUrl = p => 'https://play.google.com/store/apps/details?id=' + p;
+
+document.getElementById('apps').innerHTML =
+  APPS.map(g => `<div class="resgroup"><h3>${g.title}</h3>` +
+    (g.note ? `<p class="rd" style="margin:0 0 10px">${g.note}</p>` : '') +
+    g.items.map(a => `<div class="resitem" style="cursor:default">
+      <div class="rt">${a.t} ${chip(a.tag)}</div>
+      <div class="rd">${a.why}</div>
+      <div class="ru"><a class="rlink" href="${playUrl(a.p)}" target="_blank" rel="noopener">Open in Google Play</a>
+      &nbsp;·&nbsp; <code style="font-size:.72rem;color:#7d8a7e">${a.p}</code></div>
+    </div>`).join('') + `</div>`).join('') +
+  `<div class="resgroup"><h3>On the APSL list, but there is nothing to install</h3>
+    ${NOT_AN_APP.map(n => `<div class="resitem" style="cursor:default">
+      <div class="rt">${n.t}</div><div class="rd">${n.why}</div>
     </div>`).join('')}</div>`;
 
 // ---- safety ----
