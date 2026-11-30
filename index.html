@@ -422,11 +422,12 @@ document.getElementById('hh_table').innerHTML =
 
 // ---- compliance against official guidance ----
 const COMPLIANCE = [
-  { dim:'Food quantity and duration', verdict:'MEETS', note:'14 days is the NSW Health target. 96,418 kcal = 98% of household need.' },
+  { dim:'Food quantity and duration', verdict:'MEETS', note:'14 days is the NSW Health target. 96,418 kcal is 97.7% of household need — a shortfall of 2,282 kcal across the fortnight, about 40 kcal per person per day. A rounding error, but a shortfall rather than a surplus.' },
   { dim:'Food quality / micronutrients', verdict:'PARTIAL', note:'No fresh produce for a fortnight. Vitamin C rests on tinned fruit and veg. A multivitamin is the cheap hedge.' },
   { dim:'Drinking water', verdict:'MEETS', note:'192 L against the NSW Health figure of 168 L (3 L/person/day) — 114%.' },
   { dim:'Drinking water against a water-outage standard', verdict:'BELOW', note:'SA Water — written for water outages rather than disasters — gives 4–5 L/person/day for drinking, cooking and hygiene: 252 L for a fortnight. You have 192 L, so 76% of that. Against the NSW Health drinking figure alone you are at 114%.' },
-  { dim:'Hygiene water', verdict:'BELOW', note:'1.6 L/day is deliberate austerity. The 15 L/person/day basic service level is from the Sphere humanitarian standards, not from WHO — WHO publishes no consumer storage figure. Fails if anyone gets gastro.' },
+  { dim:'Pack quantities checked against the plan', verdict:'PARTIAL', note:'Portions are calculated from the pack weights entered for each item, not weighed. Four lines are drawn to within 1% of the tin they came from: diced tomatoes 99.7%, mixed vegetables 99.3%, fruit puree 100%, sardines 100%. One short-weight tin, or one half-tin spilled, overdraws the plan. Weigh those four before the first day.' },
+  { dim:'Hygiene water', verdict:'BELOW', note:'1.6 L/day (1.0 L hygiene + 0.6 L washing up) is a chosen household figure, not a published one. No standard supports that number; it is an austerity assumption, and it is the number that fails if anyone gets gastro. The 15 L/person/day basic service level is Sphere, not WHO — WHO publishes no consumer storage figure.' },
   { dim:'Food safety once the power is off', verdict:'MEETS', note:'The plan assumes no refrigeration at all, so nothing depends on the fridge. Fridge food is safe about 4 h and freezer about 24 h (NSW Food Authority); eat those first.' },
   { dim:'Radio, torch, first aid, cash, can opener, phone charging', verdict:'MEETS', note:'All present, all on the NSW SES kit list.' },
   { dim:'Sanitation without mains water', verdict:'MEETS', note:'Lidded bucket, heavy-duty bags, toilet paper, wipes, soap, sanitiser.' },
@@ -461,14 +462,14 @@ Sources: <a href="https://www.ses.nsw.gov.au/sites/default/files/2024-06/NSW-SES
 // ---- APSL communiqué audit ----
 const APSL = [
   { dim:'Reserve beyond the 72-hour minimum', verdict:'MEETS', note:'APSL calls 72 hours a floor, not a guarantee. Fourteen days is 5.6× that floor.' },
-  { dim:'Shelf-stable food, water, household necessities', verdict:'MEETS', note:'14 days of food at 98%, 192 L of water, and every hygiene line confirmed.' },
+  { dim:'Shelf-stable food, water, household necessities', verdict:'MEETS', note:'14 days of food at 97.7% of assumed need, 192 L of water, and every hygiene line confirmed.' },
   { dim:'Essential medications', verdict:'UNCONFIRMED', note:'Named explicitly by APSL and by the NSW SES kit list. Still nothing on record. This is the highest-value five-minute task outstanding.' },
   { dim:'Rotate stored food through normal consumption', verdict:'NOT IN PLACE', note:'This was bought as a stock and will sit. Nothing sets a rotation schedule or an eat-by order. Soy milk and muesli bars are the shortest-dated and should be eaten first.' },
   { dim:'Cooking without electricity or gas, safely', verdict:'PARTIAL', note:'One butane stove and 12 cartridges — 296 of ~792 usable minutes. That is a single point of failure: no confirmed second heat source if the stove dies. The 72-hour no-cook menu is the fallback.' },
   { dim:'Household emergency plan: comms, lighting, first aid, vulnerable members', verdict:'PARTIAL', note:'Lighting, first aid and the two children are well covered. There is no written household plan, no meeting point, and no contact list on paper.' },
   { dim:'Practical skills — food preservation, survival, emergency comms', verdict:'NOT ESTABLISHED', note:'The knowledge lives in this app, not in the household. APSL is explicit that capability matters more than stock, and it is right.' },
   { dim:'Community connections and Mutual Assistance', verdict:'NOT ADDRESSED', note:'The whole plan is household-only. APSL\'s central point — that a connected community outperforms an isolated well-stocked house — is the one recommendation nothing here engages with.' },
-  { dim:'Vulnerable family members accounted for', verdict:'MEETS', note:'Choking, sodium, heat illness, ground nuts and corn chips for the under-fives are all handled explicitly. Official kit lists are written for adults.' },
+  { dim:'Vulnerable family members accounted for', verdict:'MEETS', note:'Choking, sodium, ground nuts and the corn-chip hazard are handled explicitly, and the vehicle heat refuge now carries its own rules below. Official kit lists are written for adults.' },
   { dim:'Avoid panic buying or excess stockpiling', verdict:'MEETS', note:'Spending was targeted and modest, substitutes were accepted, and the basket was capped by stock rather than by fear.' },
 ];
 const JUDGE2 = { MEETS:'var(--ok)', PARTIAL:'var(--warn)', 'NOT IN PLACE':'var(--bad)', 'NOT ESTABLISHED':'var(--bad)', 'NOT ADDRESSED':'var(--bad)', UNCONFIRMED:'var(--bad)' };
@@ -633,10 +634,18 @@ document.getElementById('safety').innerHTML = `
 <b>Specific to Elias (2) and Sylvie (4)</b>
 <ul>
 <li><b>Grind the almonds.</b> Whole nuts are a choking hazard under 5. The plan labels them "ground" for this reason — crush them into the porridge.</li>
-<li><b>Corn chips are for the adults.</b> Hard, sharp edges are a choking risk at 2. Give Elias soft rice cakes softened in milk or soup instead.</li>
+<li><b>Corn chips: crush them for the children.</b> Hard, sharp edges are a choking risk at 2, and the plan serves them chips on three lunches. Crush the children's portion into the beans or salsa so it goes soft, and hand over a spoon rather than the bag. Do not substitute rice cakes — there are only 50 g spare in the stock. Plain rice crackers (100 g) and vege chips (320 g) are genuinely unused if you want something else soft.</li>
 <li><b>Cut, do not hand over.</b> Sultanas, crackers and bars should be broken small for Elias. No whole grapes, no whole nuts, no hard raw carrot.</li>
 <li><b>Watch the salt.</b> Tinned beans, soup mixes, salsa and chips are all high-sodium. Do not add salt to the children's portions, drain and rinse the tins where the plan allows, and keep the children's serves to the stated weights.</li>
-<li><b>Kids eat less than this plan assumes on a bad day.</b> The 2% overall surplus absorbs that; do not force it.</li>
+<li><b>Kids eat less than this plan assumes on a bad day — and that is margin, not a loss.</b> The plan already sits 2% under the household's notional requirement, so uneaten food is the only buffer there is. Nothing is gained by forcing the last spoonful.</li>
+</ul>
+<b>The car as a heat refuge</b>
+<ul>
+<li><b>Aircon in a blackout is a real option, with conditions.</b> Engine running, in the open — never in a garage, carport or under a carport roof. Carbon monoxide from an idling engine has killed people doing exactly this.</li>
+<li><b>An adult stays with the children.</b> Never leave a child in a parked car, engine on or off, in an Australian summer.</li>
+<li><b>Windows up only while the engine runs.</b> If you turn it off, get out — a closed car climbs past 50 °C within minutes.</li>
+<li><b>Heat illness in a 2-year-old arrives quietly.</b> Flushed skin, sleepiness, refusing water, or no wet nappy for hours. Cool first, cool fast, and treat refusal to drink as the alarm.</li>
+<li><b>Idling burns the fuel you might need to leave.</b> Both tanks are full, but at roughly a litre an hour the refuge is an hour-at-a-time measure, not an afternoon one.</li>
 </ul>
 <b>Using the one burner</b>
 <ul>
