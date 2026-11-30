@@ -64,6 +64,15 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .notes ul{margin:8px 0 0;padding-left:20px}
 .notes li{margin:5px 0}
 .gap{color:var(--bad);font-weight:700}
+.resgroup{margin:0 0 18px}
+.resgroup h3{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px;font-weight:700}
+.resitem{display:block;padding:10px 12px;margin-bottom:7px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:9px;text-decoration:none;color:var(--ink)}
+.resitem:hover{border-color:#3d5c48}
+.resitem .rt{font-weight:600;font-size:.92rem}
+.resitem .rd{font-size:.82rem;color:var(--dim);margin-top:2px}
+.resitem .ru{font-size:.72rem;color:#6f8a78;margin-top:3px;word-break:break-all}
+a.rlink{color:var(--accent)}
 footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:.8rem;line-height:1.6}
 @media print{
   body{background:#fff;color:#000}
@@ -103,6 +112,16 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
 
 <h2>Buy to close the gaps</h2>
 <div id="buy"></div>
+
+<h2>Against official guidance</h2>
+<div id="compliance"></div>
+
+<h2>Against the APSL communiqué</h2>
+<div id="apsl"></div>
+
+<h2>Resources</h2>
+<p class="sub" style="margin:-4px 0 6px">Deeper reading, listening and watching — official guidance first, then independent material.</p>
+<div id="resources"></div>
 
 <h2>Cook and feed safely</h2>
 <div class="notes" id="safety"></div>
@@ -396,6 +415,136 @@ document.getElementById('hh_table').innerHTML =
     const col = h.state==='ORDERED' ? 'var(--ok)' : h.state==='OWNED' ? 'var(--accent)' : 'var(--bad)';
     return `<tr><td>${h.name}</td><td style="color:${col};font-weight:700">${h.state}</td><td style="color:#9aa79b">${h.note}</td></tr>`;
   }).join('') + '</tbody>';
+
+// ---- compliance against official guidance ----
+const COMPLIANCE = [
+  { dim:'Food quantity and duration', verdict:'MEETS', note:'14 days is the NSW Health target. 96,418 kcal = 98% of household need.' },
+  { dim:'Food quality / micronutrients', verdict:'PARTIAL', note:'No fresh produce for a fortnight. Vitamin C rests on tinned fruit and veg. A multivitamin is the cheap hedge.' },
+  { dim:'Drinking water', verdict:'MEETS', note:'192 L against the NSW Health figure of 168 L (3 L/person/day) — 114%.' },
+  { dim:'Hygiene water', verdict:'BELOW', note:'1.6 L/day is deliberate austerity, well under the WHO/Sphere 15 L/person/day basic service. Fails if anyone gets gastro.' },
+  { dim:'Radio, torch, first aid, cash, can opener, phone charging', verdict:'MEETS', note:'All present, all on the NSW SES kit list.' },
+  { dim:'Sanitation without mains water', verdict:'MEETS', note:'Lidded bucket, heavy-duty bags, toilet paper, wipes, soap, sanitiser.' },
+  { dim:'Medications for 5 days + prescriptions', verdict:'UNCONFIRMED', note:'The NSW SES list is explicit about this and about an esky + ice bricks for medicines needing to stay cool. Nothing in this plan records a single regular medicine.' },
+  { dim:'Important documents + insurance + Medicare card', verdict:'UNCONFIRMED', note:'On the NSW SES list. Cash is covered; papers are not, and no waterproof pouch is recorded.' },
+  { dim:'Protective equipment — gloves, face masks, safety glasses', verdict:'UNCONFIRMED', note:'On the NSW SES list. Relevant to a regional dust event as much as to a blackout.' },
+  { dim:'Whistle for signalling', verdict:'UNCONFIRMED', note:'On the NSW SES list. Marginal at home, decisive if anyone is trapped or searching.' },
+  { dim:'Sensory items for the children', verdict:'UNCONFIRMED', note:'The NSW SES list names noise-cancelling headphones and tactile items. Two children under five through a loud, dark fortnight is exactly the case.' },
+  { dim:'Candles and waterproof matches', verdict:'DELIBERATE', note:'On the NSW SES list, and deliberately not recommended here: open flame with a 2-year-old is a worse risk than the darkness it solves. Torches and headlamps instead.' },
+  { dim:'Evacuation readiness (grab bag)', verdict:'PARTIAL', note:'Two full vehicles and a stocked house, but no packed bag. Everything here assumes staying home.' },
+];
+const JUDGE = { MEETS:'var(--ok)', PARTIAL:'var(--warn)', BELOW:'var(--bad)', UNCONFIRMED:'var(--bad)' };
+document.getElementById('compliance').innerHTML = `
+<table><thead><tr><th>Dimension</th><th>Verdict</th><th>Detail</th></tr></thead><tbody>
+${COMPLIANCE.map(c=>`<tr><td>${c.dim}</td>
+  <td style="color:${JUDGE[c.verdict]};font-weight:700;white-space:nowrap">${c.verdict}</td>
+  <td style="color:#9aa79b">${c.note}</td></tr>`).join('')}
+</tbody></table>
+<div class="notes" style="margin-top:14px">
+<b>Read this honestly.</b> The plan meets or exceeds every official Australian recommendation on food, drinking water
+and equipment. It does <i>not</i> meet international sanitation water standards — that is a deliberate choice for a
+14-day stay-home event, not an oversight — and three items every official kit list requires are still unconfirmed:
+prescription medicines, documents in a waterproof bag, and a contact list on paper. All three are free.
+<br><br>
+Sources: <a href="https://www.ses.nsw.gov.au/sites/default/files/2024-06/NSW-SES_Emergency-Kit-Checklist.pdf" style="color:var(--accent)">NSW SES emergency kit checklist</a> ·
+<a href="https://www.health.nsw.gov.au/emergency_preparedness/planning/Pages/emergency-pantry-list.aspx" style="color:var(--accent)">NSW Health emergency pantry list</a> ·
+<a href="https://www.ready.gov/power-outages" style="color:var(--accent)">Ready.gov power outages</a> ·
+<a href="https://www.redcross.org.au/prepare" style="color:var(--accent)">Australian Red Cross</a> ·
+<a href="https://www.who.int/news-room/fact-sheets/detail/drinking-water" style="color:var(--accent)">WHO drinking water</a>
+</div>`;
+
+// ---- APSL communiqué audit ----
+const APSL = [
+  { dim:'Reserve beyond the 72-hour minimum', verdict:'MEETS', note:'APSL calls 72 hours a floor, not a guarantee. Fourteen days is 5.6× that floor.' },
+  { dim:'Shelf-stable food, water, household necessities', verdict:'MEETS', note:'14 days of food at 98%, 192 L of water, and every hygiene line confirmed.' },
+  { dim:'Essential medications', verdict:'UNCONFIRMED', note:'Named explicitly by APSL and by the NSW SES kit list. Still nothing on record. This is the highest-value five-minute task outstanding.' },
+  { dim:'Rotate stored food through normal consumption', verdict:'NOT IN PLACE', note:'This was bought as a stock and will sit. Nothing sets a rotation schedule or an eat-by order. Soy milk and muesli bars are the shortest-dated and should be eaten first.' },
+  { dim:'Cooking without electricity or gas, safely', verdict:'PARTIAL', note:'One butane stove and 12 cartridges — 296 of ~792 usable minutes. That is a single point of failure: no confirmed second heat source if the stove dies. The 72-hour no-cook menu is the fallback.' },
+  { dim:'Household emergency plan: comms, lighting, first aid, vulnerable members', verdict:'PARTIAL', note:'Lighting, first aid and the two children are well covered. There is no written household plan, no meeting point, and no contact list on paper.' },
+  { dim:'Practical skills — food preservation, survival, emergency comms', verdict:'NOT ESTABLISHED', note:'The knowledge lives in this app, not in the household. APSL is explicit that capability matters more than stock, and it is right.' },
+  { dim:'Community connections and Mutual Assistance', verdict:'NOT ADDRESSED', note:'The whole plan is household-only. APSL\'s central point — that a connected community outperforms an isolated well-stocked house — is the one recommendation nothing here engages with.' },
+  { dim:'Vulnerable family members accounted for', verdict:'MEETS', note:'Choking, sodium, heat illness, ground nuts and corn chips for the under-fives are all handled explicitly. Official kit lists are written for adults.' },
+  { dim:'Avoid panic buying or excess stockpiling', verdict:'MEETS', note:'Spending was targeted and modest, substitutes were accepted, and the basket was capped by stock rather than by fear.' },
+];
+const JUDGE2 = { MEETS:'var(--ok)', PARTIAL:'var(--warn)', 'NOT IN PLACE':'var(--bad)', 'NOT ESTABLISHED':'var(--bad)', 'NOT ADDRESSED':'var(--bad)', UNCONFIRMED:'var(--bad)' };
+document.getElementById('apsl').innerHTML = `
+<table><thead><tr><th>APSL recommendation</th><th>Verdict</th><th>Detail</th></tr></thead><tbody>
+${APSL.map(c=>`<tr><td>${c.dim}</td>
+  <td style="color:${JUDGE2[c.verdict]};font-weight:700;white-space:nowrap">${c.verdict}</td>
+  <td style="color:#9aa79b">${c.note}</td></tr>`).join('')}
+</tbody></table>
+<div class="notes" style="margin-top:14px">
+<b>How much weight to give this.</b> The Australian Peoples Survival League is a volunteer membership organisation, not an
+emergency management authority, and its own communiqué closes by telling members to follow Australian Government advice.
+It also asks for paid membership upgrades in the same email, so read it as one informed civilian voice rather than a
+standard. That said, three of its recommendations catch genuine weaknesses the official lists do not: <b>stock rotation</b>,
+<b>skills held by people rather than stored in an app</b>, and <b>community</b>. Those are the three this plan does least well.
+</div>`;
+
+// ---- resources ----
+// The Spydus catalogue ignores query-string searches (verified: identical response
+// for real and nonsense terms), so link the catalogue itself and let Booko take the title.
+const CATALOGUE = '';
+const BOOKO = q => 'https://booko.com.au/search?q=' + encodeURIComponent(q);
+
+const RESOURCE_GROUPS = [
+ { title:'Official guidance — start here', items:[
+   { t:'NSW SES — Put together an emergency kit', d:'The primary list this plan is audited against. Explicit about 5 days of medications and prescriptions.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-kit' },
+   { t:'NSW SES — Electricity, gas and water safety', d:'The page that actually matches this scenario: no power, no gas, no running water.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/electricity-gas-and-water-safety' },
+   { t:'NSW SES — Emergency planning checklists', d:'Printable checklists by hazard type.', u:'https://www.ses.nsw.gov.au/plan-and-prepare/emergency-planning-checklists' },
+   { t:'NSW SES — Emergency kit checklist (PDF)', d:'One-page printable version of the kit list.', u:'https://www.ses.nsw.gov.au/sites/default/files/2024-06/NSW-SES_Emergency-Kit-Checklist.pdf' },
+   { t:'NSW Health — Emergency pantry list', d:'The 14-day at-home framing and the 3 L per person per day water figure.', u:'https://www.health.nsw.gov.au/emergency_preparedness/planning/Pages/emergency-pantry-list.aspx' },
+   { t:'Food Authority NSW', d:'Food safety when refrigeration fails.', u:'https://www.foodauthority.nsw.gov.au/' },
+   { t:'Australian Red Cross — Prepare', d:'RediPlan and household emergency planning, written for Australian conditions.', u:'https://www.redcross.org.au/prepare' },
+   { t:'Ready.gov — Power outages', d:'The best single page on blackout specifically, from FEMA. US-centric but the mechanics are identical.', u:'https://www.ready.gov/power-outages' },
+   { t:'Ready.gov — Water', d:'Water quantity, storage and treatment basics.', u:'https://www.ready.gov/water' },
+   { t:'EPA — Emergency disinfection of drinking water', d:'The authoritative dosing instructions if you ever have to treat water yourself. Read before you need it.', u:'https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water' },
+   { t:'WHO — Drinking-water fact sheet', d:'The international standard behind the 15 L/person/day figure.', u:'https://www.who.int/news-room/fact-sheets/detail/drinking-water' },
+   { t:'UK Government — Preparing for emergencies', d:'The three-day baseline campaign, for contrast with the Australian 14-day target.', u:'https://www.gov.uk/government/publications/preparing-for-emergencies' },
+   { t:'Get Ready Queensland', d:'The best-designed Australian household preparedness site.', u:'https://www.getready.qld.gov.au/' },
+ ]},
+ { title:'Independent websites and blogs', items:[
+   { t:'The Prepared', d:'The most evidence-driven preparedness site going. Tests products, cites sources, avoids doom.', u:'https://theprepared.com/' },
+   { t:'The Provident Prepper', d:'Practical food storage and water, family-focused, sensible.', u:'https://www.theprovidentprepper.org/' },
+   { t:'Homesteading Family', d:'Food preservation and pantry management done properly.', u:'https://homesteadingfamily.com/' },
+   { t:'Ready Nutrition', d:'Food and nutrition in emergencies, including for children.', u:'https://readynutrition.com/' },
+   { t:'Survival Mom', d:'The best family-and-children oriented preparedness writing.', u:'https://www.survivalmom.com/' },
+   { t:'Casual Preppers', d:'A podcast and site that deliberately defuses the paranoia in this space.', u:'https://www.casualpreppers.com/' },
+   { t:'r/preppers', d:'Large community. Variable quality but excellent for "has anyone actually tried this".', u:'https://www.reddit.com/r/preppers/' },
+ ]},
+ { title:'Podcasts to work through', items:[
+   { t:'The Survival Podcast', d:'The longest-running practical preparedness podcast. Jack Spirko on food, water, energy and household systems.', u:'https://www.thesurvivalpodcast.com/' },
+   { t:'Casual Preppers Podcast', d:'Accessible, non-alarmist, good for a family starting out.', u:'https://www.casualpreppers.com/' },
+ ]},
+ { title:'Free legitimate books and manuals', items:[
+   { t:'Where There Is No Doctor — Hesperian', d:'The standard health manual for settings without medical infrastructure. Free to read online and download.', u:'https://hesperian.org/books-and-resources/' },
+   { t:'Hesperian — all free health guides', d:'Where There Is No Dentist, and others. Genuinely free and genuinely authoritative.', u:'https://hesperian.org/' },
+ ]},
+];
+
+const BOOKS = [
+  { t:'SAS Survival Handbook', a:'John "Lofty" Wiseman', d:'The reference standard for practical survival. Cheap secondhand, and in most library catalogues.' },
+  { t:'The Knowledge', a:'Lewis Dartnell', d:'How to rebuild the fundamentals from scratch. The book that makes you think about systems rather than stuff.' },
+  { t:'Bushcraft 101', a:'Dave Canterbury', d:'Australian-relevant field skills, plainly taught.' },
+  { t:'The Encyclopedia of Country Living', a:'Carla Emery', d:'A thousand pages on feeding a household without infrastructure. The deepest single reference.' },
+  { t:'Emergency Food Storage & Survival Handbook', a:'Peggy Layton', d:'Food storage as a working pantry rather than a bunker.', },
+  { t:"The Prepper's Water Survival Guide", a:'Daisy Luther', d:'Water storage, treatment and sourcing — the constraint that actually binds this plan.' },
+  { t:'Where There Is No Doctor', a:'David Werner', d:'Free from Hesperian, but a library copy is easier to read in a blackout.' },
+  { t:'Australian Red Cross First Aid', a:'Australian Red Cross', d:'Australian-specific first aid. Worth owning physically.' },
+];
+
+document.getElementById('resources').innerHTML =
+  RESOURCE_GROUPS.map(g=>`<div class="resgroup"><h3>${g.title}</h3>` +
+    g.items.map(i=>`<a class="resitem" href="${i.u}" target="_blank" rel="noopener">
+      <div class="rt">${i.t}</div><div class="rd">${i.d}</div><div class="ru">${i.u}</div></a>`).join('') +
+    `</div>`).join('') +
+  `<div class="resgroup"><h3>Books — borrow or buy</h3>
+    <p class="rd" style="margin:0 0 10px;color:#9aa79b">Borrow free from your local library — search its catalogue for the title; most Australian library catalogues do not accept pre-filled search links, so copy the title across. Or compare new and used prices on <a class="rlink" href="https://booko.com.au/" target="_blank" rel="noopener">Booko</a>.</p>` +
+    BOOKS.map(b=>`<div class="resitem" style="cursor:default">
+      <div class="rt">${b.t}</div>
+      <div class="rd">${b.a} — ${b.d}</div>
+      <div class="ru"><a class="rlink" href="${BOOKO(b.t)}" target="_blank" rel="noopener">Compare prices on Booko</a></div>
+    </div>`).join('') +
+  `</div>`;
 
 // ---- safety ----
 document.getElementById('safety').innerHTML = `
