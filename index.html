@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#161a17">
+<title>Blackout Kitchen — 14 days, no power, no water, no gas</title>
+<style>
+:root{
+  --bg:#12151300; --ink:#e8ece6; --dim:#9aa79b; --line:#2c3530;
+  --panel:#181d19; --panel2:#1e241f; --ok:#54d18c; --warn:#e0b445; --bad:#e0674f; --accent:#8fd8b0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#101412;color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:0 0 60px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px}
+header{padding:22px 0 6px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--dim);font-size:.92rem}
+.hh{color:var(--accent);font-size:.88rem;margin-top:6px}
+h2{font-size:1.05rem;margin:26px 0 10px;letter-spacing:.01em}
+.cards{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.card .k{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.card .v{font-size:1.35rem;font-weight:700;margin:3px 0 2px}
+.card .d{font-size:.82rem;color:var(--dim)}
+.card.ok{border-color:#2f6b48}.card.ok .v{color:var(--ok)}
+.card.warn{border-color:#6b5a24}.card.warn .v{color:var(--warn)}
+.card.bad{border-color:#6b3227}.card.bad .v{color:var(--bad)}
+.banner{border-radius:12px;padding:14px 15px;margin:16px 0;font-size:.94rem;line-height:1.55}
+.banner.bad{background:#2a1410;border:1px solid #6b3227}
+.banner.ok{background:#10201a;border:1px solid #2f6b48}
+.banner b{color:#fff}
+.water-ctl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.water-ctl input[type=range]{width:100%;margin:10px 0 4px;accent-color:var(--accent)}
+.rowline{display:flex;justify-content:space-between;font-size:.85rem;color:var(--dim)}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.day>summary{padding:13px 15px;cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
+.day>summary::-webkit-details-marker{display:none}
+.day[open]>summary{border-bottom:1px solid var(--line)}
+.dnum{font-weight:700;color:var(--accent);min-width:52px}
+.dsum{flex:1;font-size:.9rem;color:var(--dim)}
+.pill{font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill.hot{border-color:#6b5a24;color:var(--warn)}
+.pill.cold{border-color:#2c4a3a;color:var(--ok)}
+.meals{padding:6px 15px 14px}
+.meal{padding:11px 0;border-bottom:1px dashed #232a25}
+.meal:last-child{border-bottom:0}
+.mhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.mslot{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);min-width:66px}
+.mname{font-weight:600;flex:1}
+.mmeta{font-size:.78rem;color:var(--dim);white-space:nowrap}
+.who{display:grid;gap:3px;margin-top:7px}
+.p{display:flex;gap:8px;font-size:.82rem;color:#cdd6cd}
+.pname{min-width:88px;color:var(--accent);font-weight:600}
+.pkcal{margin-left:auto;color:var(--dim);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #232a25}
+th{color:var(--dim);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.notes{background:#1a1f1a;border-left:3px solid var(--warn);padding:12px 14px;border-radius:8px;font-size:.88rem}
+.notes ul{margin:8px 0 0;padding-left:20px}
+.notes li{margin:5px 0}
+.gap{color:var(--bad);font-weight:700}
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:.8rem;line-height:1.6}
+@media print{
+  body{background:#fff;color:#000}
+  .day{break-inside:avoid;border:1px solid #ccc}
+  .day>summary{color:#000}.dnum,.pname,.hh{color:#000}
+  .banner,.notes,.card,.water-ctl{background:#fff;border:1px solid #ccc}
+  #waterctl{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Blackout Kitchen</h1>
+  <div class="sub">14 days · no power, no water, no gas from day&nbsp;0 · cooked on one butane burner</div>
+  <div class="hh" id="hh"></div>
+</header>
+
+<div class="cards" id="cards"></div>
+<div id="verdict"></div>
+
+<h2>Water on hand</h2>
+<div class="water-ctl" id="waterctl">
+  <div class="rowline"><span>Litres available (drinking + cooking + hygiene)</span><b id="wlabel"></b></div>
+  <input type="range" id="ws" min="40" max="400" step="10">
+  <div class="rowline"><span>12 × 10 L bottles + 6 × 8×1.5 L packs = 192 L</span><span id="wdays"></span></div>
+</div>
+
+<h2>The 14 days</h2>
+<div id="days"></div>
+
+<h2>What is left in store</h2>
+<table id="inv"></table>
+
+<h2>Household and hygiene</h2>
+<table id="hh_table"></table>
+
+<h2>Buy to close the gaps</h2>
+<div id="buy"></div>
+
+<h2>Cook and feed safely</h2>
+<div class="notes" id="safety"></div>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const HOUSEHOLD = [
+  { id:'josh',   name:'Josh',   age:32, role:'adult', kcal:2600, drink:3.0 },
+  { id:'kristy', name:'Kristy', age:34, role:'adult', kcal:2100, drink:2.6 },
+  { id:'elias',  name:'Elias',  age:2,  role:'kid',   kcal:1050, drink:1.3 },
+  { id:'sylvie', name:'Sylvie', age:4,  role:'kid',   kcal:1300, drink:1.4 },
+];
+const ITEMS = {
+  rice:{name:'Long grain rice',g:10000,kcal:360,water:2.0,fuel:18,unit:'g'},
+  pasta:{name:'Pasta spirals',g:2000,kcal:355,water:1.8,fuel:12,unit:'g'},
+  oats:{name:'Rolled + quick oats',g:10000,kcal:380,water:3.2,fuel:8,unit:'g'},
+  cornflakes:{name:'Corn flakes',g:2260,kcal:380,water:0,fuel:0,unit:'g'},
+  flour:{name:'Tipo 00 flour',g:2000,kcal:355,water:0.65,fuel:6,unit:'g'},
+  barley:{name:'Pearl barley',g:500,kcal:350,water:3.5,fuel:30,unit:'g'},
+  split_peas:{name:'Split peas',g:1000,kcal:340,water:3.5,fuel:30,unit:'g'},
+  crackers:{name:'Crackers + rice crackers',g:3200,kcal:430,water:0,fuel:0,unit:'g'},
+  rice_cakes:{name:'Thin rice cakes',g:600,kcal:380,water:0,fuel:0,unit:'g'},
+  corn_chips:{name:'Corn chips',g:1500,kcal:500,water:0,fuel:0,unit:'g'},
+  vege_chips:{name:'Vege chips',g:400,kcal:500,water:0,fuel:0,unit:'g'},
+  baked_beans:{name:'Baked beans',g:2940,kcal:90,water:0,fuel:0,unit:'g'},
+  four_bean:{name:'Four bean mix',g:4540,kcal:110,water:0,fuel:0,unit:'g'},
+  chickpeas:{name:'Chick peas',g:2000,kcal:120,water:0,fuel:0,unit:'g'},
+  butterbeans:{name:'Butter beans',g:420,kcal:110,water:0,fuel:0,unit:'g'},
+  cannellini:{name:'Cannellini beans',g:420,kcal:110,water:0,fuel:0,unit:'g'},
+  kidneybeans:{name:'Red kidney beans',g:400,kcal:100,water:0,fuel:0,unit:'g'},
+  lentils:{name:'Canned lentils',g:420,kcal:100,water:0,fuel:0,unit:'g'},
+  tomatoes:{name:'Diced/chopped tomatoes',g:4800,kcal:25,water:0,fuel:0,unit:'g'},
+  pasta_sauce:{name:'Tomato pasta sauce',g:2550,kcal:60,water:0,fuel:0,unit:'g'},
+  passata:{name:'Passata with basil',g:1400,kcal:35,water:0,fuel:0,unit:'g'},
+  spaghetti_tin:{name:'Spaghetti in tomato sauce',g:420,kcal:90,water:0,fuel:0,unit:'g'},
+  corn_kernels:{name:'Corn kernels',g:840,kcal:80,water:0,fuel:0,unit:'g'},
+  mixed_veg:{name:'Mixed vegetables',g:2940,kcal:50,water:0,fuel:0,unit:'g'},
+  salsa:{name:'Mild salsa',g:300,kcal:100,water:0,fuel:0,unit:'g'},
+  tuna:{name:'Tuna in springwater',g:3700,kcal:100,water:0,fuel:0,unit:'g'},
+  salmon:{name:'Salmon in springwater',g:600,kcal:150,water:0,fuel:0,unit:'g'},
+  sardines:{name:'Sardines in water',g:380,kcal:200,water:0,fuel:0,unit:'g'},
+  peanut_butter:{name:"Pic's peanut butter",g:1520,kcal:600,water:0,fuel:0,unit:'g'},
+  sultanas:{name:'Sultanas',g:2000,kcal:300,water:0,fuel:0,unit:'g'},
+  almonds:{name:'Almond kernels',g:500,kcal:580,water:0,fuel:0,unit:'g'},
+  soy_milk:{name:'Soy milk',g:12000,kcal:45,water:0,fuel:0,unit:'mL'},
+  almond_milk:{name:'Almond milk',g:4000,kcal:25,water:0,fuel:0,unit:'mL'},
+  fruit_salad:{name:'Fruit salad in juice',g:4950,kcal:60,water:0,fuel:0,unit:'g'},
+  puree:{name:'Strawberry fruit puree',g:1080,kcal:60,water:0,fuel:0,unit:'g'},
+  muesli_bars:{name:'Muesli + granola bars',g:896,kcal:420,water:0,fuel:0,unit:'g'},
+  oil:{name:'Vegetable oil',g:4000,kcal:884,water:0,fuel:0,unit:'mL'},
+  banana_chips:{name:'Banana chips',g:200,kcal:520,water:0,fuel:0,unit:'g'},
+  rice_crackers_plain:{name:'Plain rice crackers',g:100,kcal:420,water:0,fuel:0,unit:'g'},
+  harvest_snaps:{name:'Harvest Snaps pea snacks',g:120,kcal:430,water:0,fuel:0,unit:'g'},
+};
+// portions: grams per household role
+const M = (name, cook, p) => ({ name, cook, p });
+const RECIPES = {
+  porridge:        M('Oats porridge with sultanas','oats',{oats:{adult:110,kid:45},soy_milk:{adult:250,kid:170},sultanas:{adult:30,kid:18}}),
+  porridge_pb:     M('Porridge with peanut butter','oats',{oats:{adult:110,kid:45},soy_milk:{adult:230,kid:160},peanut_butter:{adult:20,kid:10}}),
+  cornflakes_soy:  M('Corn flakes with soy milk',null,{cornflakes:{adult:90,kid:45},soy_milk:{adult:250,kid:180},sultanas:{adult:25,kid:15}}),
+  cornflakes_alm:  M('Corn flakes with almond milk',null,{cornflakes:{adult:90,kid:45},almond_milk:{adult:250,kid:180},sultanas:{adult:25,kid:15}}),
+  crackers_tuna:      M('Crackers, tuna and tomato',null,{crackers:{adult:100,kid:55},tuna:{adult:100,kid:50},tomatoes:{adult:70,kid:35}}),
+  crackers_pb:        M('Crackers with peanut butter',null,{crackers:{adult:100,kid:55},peanut_butter:{adult:30,kid:18},sultanas:{adult:25,kid:15}}),
+  crackers_sardines:  M('Crackers with sardines',null,{crackers:{adult:90,kid:50},sardines:{adult:65,kid:30}}),
+  ricecakes_pb:       M('Rice cakes with peanut butter',null,{rice_cakes:{adult:90,kid:50},peanut_butter:{adult:32,kid:18},sultanas:{adult:20,kid:12}}),
+  crackers_salmon:    M('Crackers, salmon and tomato',null,{crackers:{adult:95,kid:50},salmon:{adult:70,kid:30},tomatoes:{adult:60,kid:30}}),
+  cornchips_beans:    M('Corn chips, salsa and beans',null,{corn_chips:{adult:100,kid:55},baked_beans:{adult:150,kid:70},salsa:{adult:40,kid:20}}),
+  ricecrackers_tuna:  M('Rice crackers with tuna',null,{crackers:{adult:100,kid:55},tuna:{adult:95,kid:45},salsa:{adult:30,kid:15}}),
+  cornchips_tuna:     M('Corn chips with tuna',null,{corn_chips:{adult:100,kid:55},tuna:{adult:95,kid:45},tomatoes:{adult:50,kid:25}}),
+  rice_beans:     M('Rice with baked beans and veg','rice',{rice:{adult:150,kid:80},baked_beans:{adult:200,kid:110},mixed_veg:{adult:150,kid:80},oil:{adult:12,kid:5}}),
+  pasta_tuna:     M('Pasta with tomato sauce and tuna','pasta',{pasta:{adult:150,kid:80},pasta_sauce:{adult:170,kid:85},tuna:{adult:70,kid:35},oil:{adult:10,kid:4}}),
+  rice_fourbean:  M('Rice with four-bean and tomato','rice',{rice:{adult:150,kid:80},four_bean:{adult:190,kid:100},tomatoes:{adult:115,kid:60},corn_kernels:{adult:70,kid:35},oil:{adult:12,kid:5}}),
+  pasta_salmon:   M('Pasta with passata and salmon','pasta',{pasta:{adult:150,kid:80},passata:{adult:160,kid:80},salmon:{adult:60,kid:30},oil:{adult:10,kid:4}}),
+  rice_lentils:   M('Rice with lentils and veg','rice',{rice:{adult:150,kid:80},lentils:{adult:130,kid:60},mixed_veg:{adult:150,kid:80},tomatoes:{adult:115,kid:60},oil:{adult:12,kid:5}}),
+  rice_chickpea:  M('Rice with chick peas and tomato','rice',{rice:{adult:150,kid:80},chickpeas:{adult:180,kid:95},tomatoes:{adult:115,kid:60},mixed_veg:{adult:120,kid:60},oil:{adult:12,kid:5}}),
+  rice_kidney:    M('Rice with kidney beans and corn','rice',{rice:{adult:150,kid:80},kidneybeans:{adult:130,kid:60},corn_kernels:{adult:100,kid:50},tomatoes:{adult:110,kid:58},oil:{adult:12,kid:5}}),
+  barley_soup:    M('Barley and split-pea soup with flatbread','barley',{barley:{adult:65,kid:35},split_peas:{adult:65,kid:35},flour:{adult:50,kid:28},mixed_veg:{adult:150,kid:80},tomatoes:{adult:115,kid:60},oil:{adult:13,kid:5}}),
+  rice_butterbean:M('Rice with butter beans','rice',{rice:{adult:150,kid:80},butterbeans:{adult:130,kid:60},tomatoes:{adult:115,kid:60},mixed_veg:{adult:120,kid:60},oil:{adult:12,kid:5}}),
+  pasta_cannellini:M('Pasta with cannellini and sauce','pasta',{pasta:{adult:150,kid:80},cannellini:{adult:130,kid:60},pasta_sauce:{adult:170,kid:85},tomatoes:{adult:120,kid:60},oil:{adult:10,kid:4}}),
+  pasta_fourbean: M('Pasta with four-bean and sauce','pasta',{pasta:{adult:150,kid:80},four_bean:{adult:180,kid:95},pasta_sauce:{adult:160,kid:80},oil:{adult:10,kid:4}}),
+  rice_tuna:      M('Rice with tuna and vegetables','rice',{rice:{adult:150,kid:80},tuna:{adult:80,kid:40},mixed_veg:{adult:150,kid:80},tomatoes:{adult:115,kid:60},oil:{adult:12,kid:5}}),
+  fruit_salad:  M('Fruit salad',null,{fruit_salad:{adult:170,kid:120}}),
+  muesli_bar:   M('Muesli or granola bar',null,{muesli_bars:{adult:44,kid:29}}),
+  puree_snack:  M('Fruit puree pouch (children)',null,{puree:{kid:90}}),
+  rice_cakes_s: M('Rice cakes',null,{rice_cakes:{adult:25,kid:20}}),
+  almonds_snack:M('Ground almonds',null,{almonds:{adult:22,kid:10}}),
+  vege_chips_s: M('Vege chips',null,{vege_chips:{adult:25,kid:15}}),
+};
+const SCHEDULE = [
+  { day:1,  B:'porridge',       L:'crackers_tuna',     D:'rice_beans',    S1:'fruit_salad', S2:'rice_cakes_s' },
+  { day:2,  B:'cornflakes_soy', L:'crackers_pb',       D:'pasta_tuna',    S1:'muesli_bar',  S2:'puree_snack' },
+  { day:3,  B:'porridge_pb',    L:'crackers_sardines', D:'rice_fourbean', S1:'fruit_salad', S2:'almonds_snack' },
+  { day:4,  B:'cornflakes_alm', L:'ricecakes_pb',      D:'pasta_salmon',  S1:'muesli_bar',  S2:'puree_snack' },
+  { day:5,  B:'porridge',       L:'cornchips_tuna',    D:'rice_lentils',  S1:'fruit_salad', S2:'rice_cakes_s' },
+  { day:6,  B:'cornflakes_soy', L:'crackers_salmon',   D:'rice_chickpea', S1:'muesli_bar',  S2:'puree_snack' },
+  { day:7,  B:'porridge_pb',    L:'cornchips_beans',   D:'rice_kidney',   S1:'fruit_salad', S2:'almonds_snack' },
+  { day:8,  B:'cornflakes_soy', L:'ricecrackers_tuna', D:'pasta_cannellini',S1:'muesli_bar',S2:'puree_snack' },
+  { day:9,  B:'porridge',       L:'crackers_sardines', D:'rice_butterbean',S1:'fruit_salad',S2:'rice_cakes_s' },
+  { day:10, B:'cornflakes_alm', L:'crackers_pb',       D:'pasta_tuna',    S1:'muesli_bar',  S2:'puree_snack' },
+  { day:11, B:'porridge_pb',    L:'crackers_tuna',     D:'barley_soup',   S1:'fruit_salad', S2:'vege_chips_s' },
+  { day:12, B:'cornflakes_soy', L:'crackers_salmon',   D:'rice_fourbean', S1:'muesli_bar',  S2:'puree_snack' },
+  { day:13, B:'porridge',       L:'cornchips_tuna',    D:'rice_chickpea', S1:'fruit_salad', S2:'almonds_snack' },
+  { day:14, B:'cornflakes_soy', L:'crackers_tuna',     D:'rice_tuna',     S1:'fruit_salad', S2:'almonds_snack' },
+];
+const HOUSEHOLD_STOCK = [
+  { name:'Water — 192 L (120 L in 10 L bottles + 6 × 8×1.5 L packs)', state:'ORDERED', note:'Covers the 158.6 L plan; 4 L margin at +25% summer drinking' },
+  { name:'Butane stove + 12 cartridges', state:'ORDERED', note:'296 of ~792 usable minutes needed' },
+  { name:'Toilet tissue, 3-ply', state:'ORDERED', note:'Large 3-ply pack' },
+  { name:'Garbage bags (heavy duty incl.)', state:'OWNED', note:'Owned — covers bucket toilet liners and 14 days of waste' },
+  { name:'Buckets (incl. lidded, for toilet)', state:'OWNED', note:'Owned — no-flush sanitation solved' },
+  { name:'Nappies / pull-ups + wipes', state:'OWNED', note:'Heaps owned — Elias covered for well past 14 days' },
+  { name:'Soap / bar soap + sanitiser', state:'OWNED', note:'Both present' },
+  { name:'Manual can opener', state:'OWNED', note:'Covers all ~90 tins' },
+  { name:'First aid kits', state:'OWNED', note:'Plural' },
+  { name:'Torches + spare batteries', state:'OWNED', note:'Owned' },
+  { name:'Phone power bank (1 × Kmart)', state:'OWNED', note:'~2 full charges; then charge from either car' },
+  { name:'Two vehicles, both full (Mazda, RAV4)', state:'OWNED', note:'Phone charging, aircon refuge for the children, and two exit routes' },
+  { name:'Long-life milk — plenty', state:'OWNED', note:'Removes the milk rationing limit and can substitute for drinking water in heat' },
+  { name:'Water purification — charcoal filter + Vita Water', state:'CHECK', note:'Confirm the charcoal unit DISINFECTS. A jug-style charcoal filter improves taste only' },
+  { name:'Battery multiband radio', state:'OWNED', note:'Good multiband, battery powered' },
+  { name:'Cash', state:'OWNED', note:'$300 — well above the $200 reserve' },
+  { name:'3 × 80 L tubs + 2 × 20 L containers', state:'ORDERED', note:'Paid and collected' },
+];
+// Supermarket water multipack: 8 x 1.5 L = 12 L for $6.60
+const PACK = { litres:12, price:6.60, label:'8 × 1.5 L pack' };
+const STOCK = { waterL:192, cartridges:12, cartG:220, gPerHour:180, hygieneL:1.0, washL:0.6 };
+const DRY = ['rice','pasta','oats','barley','split_peas','flour'];
+const kcalOf = (id,g)=>(ITEMS[id].kcal/100)*g;
+
+function compute(){
+  const used = Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0]));
+  const days = [];
+  for (const d of SCHEDULE){
+    const meals=[]; let dayKcal=0, waterMl=0, fuelMin=0; const perPerson={};
+    for (const key of ['B','L','D','S1','S2']){
+      const id=d[key], r=RECIPES[id], rows=[]; let mk=0, mw=0;
+      for (const p of HOUSEHOLD){
+        const port={};
+        for (const [it,per] of Object.entries(r.p)){
+          const amt=per[p.role]||0; if(amt<=0) continue;
+          port[it]=amt; used[it]+=amt;
+          const k=kcalOf(it,amt); mk+=k; dayKcal+=k;
+          perPerson[p.id]=(perPerson[p.id]||0)+k;
+          if (DRY.includes(it)){ waterMl+=amt*ITEMS[it].water; mw+=amt*ITEMS[it].water/1000; }
+        }
+        rows.push({person:p,port});
+      }
+      if (r.cook) fuelMin+=ITEMS[r.cook].fuel;
+      meals.push({key,id,name:r.name,rows,kcal:mk,waterL:mw,fuelMin:r.cook?ITEMS[r.cook].fuel:0});
+    }
+    const drinkL=HOUSEHOLD.reduce((a,p)=>a+p.drink,0);
+    days.push({day:d.day,meals,kcal:dayKcal,waterL:waterMl/1000,fuelMin,
+      totalWaterL:waterMl/1000+drinkL+STOCK.hygieneL+STOCK.washL});
+  }
+  const inv=Object.fromEntries(Object.keys(ITEMS).map(k=>[k,ITEMS[k].g-used[k]]));
+  return {used,inv,days};
+}
+
+const money = n => '$' + n.toFixed(2);
+const need = HOUSEHOLD.reduce((a,p)=>a+p.kcal,0);
+const needAll = need*14;
+const drink = HOUSEHOLD.reduce((a,p)=>a+p.drink,0);
+const R = compute();
+const totalKcal = R.days.reduce((a,d)=>a+d.kcal,0);
+const totalWater = R.days.reduce((a,d)=>a+d.totalWaterL,0);
+const totalCookWater = R.days.reduce((a,d)=>a+d.waterL,0);
+const totalFuel = R.days.reduce((a,d)=>a+d.fuelMin,0);
+const fuelAvail = (STOCK.cartridges*STOCK.cartG)/STOCK.gPerHour*60*0.9;
+const hygiene = STOCK.hygieneL + STOCK.washL;
+// An inland summer adds roughly a quarter to drinking needs
+const HOT = 1.25;
+const hotWater = totalWater + drink*14*(HOT-1);
+
+document.getElementById('hh').textContent =
+  HOUSEHOLD.map(p=>p.name+' ('+p.age+')').join(' · ') +
+  ' — ' + need.toLocaleString() + ' kcal/day, ' + drink.toFixed(1) + ' L drinking water/day';
+
+const pct = (a,b)=>Math.round(a/b*100);
+
+// ---- top cards ----
+document.getElementById('cards').innerHTML = `
+<div class="card ok"><div class="k">Food</div><div class="v">${pct(totalKcal,needAll)}% of need</div>
+  <div class="d">${Math.round(totalKcal).toLocaleString()} kcal planned vs ${Math.round(needAll).toLocaleString()} needed. Every ingredient fits inside what you actually ordered.</div></div>
+<div class="card" id="cwater"><div class="k">Water</div><div class="v" id="vw"></div><div class="d" id="dw"></div></div>
+<div class="card ok"><div class="k">Fuel</div><div class="v">${Math.round(totalFuel)} of ${Math.round(fuelAvail)} min</div>
+  <div class="d">12 × 220 g butane cartridges, Gasmate rated 180 g/h, less ~10% that will not empty. ${pct(totalFuel,fuelAvail)}% of budget used.</div></div>`;
+
+function waterState(L){
+  const cookDays = L / (drink + hygiene + (totalCookWater/14));
+  const drinkOnly = L / drink;
+  return {cookDays, drinkOnly};
+}
+function renderWater(){
+  const L = +document.getElementById('ws').value;
+  const {cookDays, drinkOnly} = waterState(L);
+  document.getElementById('wlabel').textContent = L + ' L';
+  document.getElementById('wdays').textContent =
+    cookDays.toFixed(1) + ' days with cooking · ' + drinkOnly.toFixed(1) + ' days drinking only';
+  const short = Math.max(0, totalWater - L);
+  const card = document.getElementById('cwater');
+  const cover = L/(totalWater/14);
+  card.className = 'card ' + (cover>=1.05?'ok':cover>=0.85?'warn':'bad');
+  document.getElementById('vw').textContent = cover.toFixed(1) + ' days covered';
+  document.getElementById('dw').textContent =
+    (short>0 ? short.toFixed(0)+' L short of the full plan — about ' + Math.ceil(short/10) + ' more 10 L bottles.'
+             : 'Covers the full 14 days with ' + (L-totalWater).toFixed(0) + ' L spare.');
+  const v = document.getElementById('verdict');
+  if (short>0){
+    const exactly = Math.ceil(short/PACK.litres);
+    const safe = Math.ceil((hotWater - L)/PACK.litres);
+    v.innerHTML = `<div class="banner bad"><b>This plan needs ${totalWater.toFixed(1)} L of water. You have ${L} L.</b><br>
+      Drinking alone (${drink.toFixed(1)} L/day) lasts ${drinkOnly.toFixed(1)} days. Add cooking, washing up and hand hygiene and you are at
+      <b>${cookDays.toFixed(1)} days</b>.<br><br>
+      ${exactly} more ${PACK.label}s (${exactly*PACK.litres} L, ${money(exactly*PACK.price)}) closes the cool-weather plan <i>exactly</i>, with no margin.<br>
+      December in inland NSW is not cool weather. At +25% drinking you need <b>${hotWater.toFixed(0)} L</b>, so the honest buy is
+      <b>${safe} packs (${safe*PACK.litres} L, ${money(safe*PACK.price)})</b>.</div>`;
+  } else {
+    const heatMargin = L - hotWater;
+    v.innerHTML = heatMargin >= 0
+      ? `<div class="banner ok"><b>Water covers the full 14 days, including summer.</b><br>
+          Plan needs ${totalWater.toFixed(1)} L. You have ${L} L — ${(L-totalWater).toFixed(0)} L spare on the cool-weather figure and
+          ${heatMargin.toFixed(0)} L spare against the ${hotWater.toFixed(0)} L summer estimate (${cookDays.toFixed(1)} days of full plan).</div>`
+      : `<div class="banner warn" style="background:#241f10;border:1px solid #6b5a24"><b>Water covers the plan, but only just in heat.</b><br>
+          Plan needs ${totalWater.toFixed(1)} L and you have ${L} L — ${(L-totalWater).toFixed(0)} L spare normally.
+          But at +25% summer drinking you need ${hotWater.toFixed(0)} L, leaving only <b>${heatMargin.toFixed(0)} L</b> of margin.
+          A 45 °C week, or gastro in the household, eats that. One more pack (~${money(PACK.price)}) makes it comfortable.</div>`;
+  }
+}
+const ws = document.getElementById('ws');
+ws.value = STOCK.waterL;
+ws.addEventListener('input', renderWater);
+
+// ---- day cards ----
+const fmt = (id,g) => g>=10 ? Math.round(g)+' '+(ITEMS[id].unit) : (Math.round(g*10)/10)+' '+ITEMS[id].unit;
+document.getElementById('days').innerHTML = R.days.map(d=>{
+  const meals = d.meals.map(m=>{
+    const who = m.rows.map(r=>{
+      const items = Object.entries(r.port).map(([id,g])=>fmt(id,g)).join(' · ');
+      return `<div class="p"><span class="pname">${r.person.name}</span><span>${items}</span>
+        <span class="pkcal">${Math.round(Object.entries(r.port).reduce((a,[i,g])=>a+kcalOf(i,g),0))} kcal</span></div>`;
+    }).join('');
+    const cook = m.waterL>0 ? `<span class="pill hot">${m.waterL.toFixed(2)} L water · ${m.fuelMin} min fuel</span>`
+                            : `<span class="pill cold">no cook</span>`;
+    return `<div class="meal"><div class="mhead">
+        <span class="mslot">${({B:'Breakfast',L:'Lunch',D:'Dinner',S1:'Snack 1',S2:'Snack 2'})[m.key]}</span>
+        <span class="mname">${m.name}</span><span class="mmeta">${Math.round(m.kcal)} kcal</span></div>
+        <div style="margin-top:5px">${cook}</div>
+        <div class="who">${who}</div></div>`;
+  }).join('');
+  return `<details class="day"><summary><span class="dnum">Day ${d.day}</span>
+    <span class="dsum">${Math.round(d.kcal)} kcal · ${pct(d.kcal,need)}% of need</span>
+    <span class="pill">${d.totalWaterL.toFixed(1)} L total water</span></summary>
+    <div class="meals">${meals}</div></details>`;
+}).join('');
+
+// ---- inventory ----
+const invRows = Object.entries(R.inv).map(([id,g])=>{
+  const it = ITEMS[id], used = R.used[id];
+  const pc = it.g? (g/it.g*100):0;
+  return `<tr><td>${it.name}</td><td class="num">${Math.round(it.g)} ${it.unit}</td>
+    <td class="num">${Math.round(used)}</td>
+    <td class="num" style="color:${pc<8?'var(--warn)':'inherit'}">${Math.round(g)}</td></tr>`;
+}).join('');
+document.getElementById('inv').innerHTML =
+  `<thead><tr><th>Item</th><th class="num">Ordered</th><th class="num">Plan uses</th><th class="num">Left</th></tr></thead><tbody>${invRows}</tbody>`;
+
+// ---- buy list ----
+function renderBuy(){
+  const L = +document.getElementById('ws').value;
+  const short = Math.max(0, totalWater - L);
+  const exactly = Math.ceil(short/PACK.litres);
+  const safe = Math.max(0, Math.ceil((hotWater - L)/PACK.litres));
+  document.getElementById('buy').innerHTML = safe>0
+    ? `<div class="notes" style="border-left-color:var(--bad)"><b>The only gap that matters: water.</b>
+        <ul><li><span class="gap">${safe} × ${PACK.label} (${safe*PACK.litres} L) — ${money(safe*PACK.price)}</span>. That is ${L + safe*PACK.litres} L total, enough for the plan (${totalWater.toFixed(0)} L) with summer margin (${hotWater.toFixed(0)} L at +25% drinking).</li>
+        <li>Minimum to run the plan at all: ${exactly} packs. The extra ${safe-exactly} is your summer buffer — do not skip it.</li>
+        <li>Per litre: this pack is $0.55/L, a 10 L branded bottle is about $0.47/L and a supermarket 10 L box is $0.70/L. The 1.5 L bottles are better value than the 10 L boxes and far easier to carry, pour and put in a grab bag.</li>
+        <li><b>Everything else is sufficient.</b> Food (${pct(totalKcal,needAll)}% of 14-day need), fuel (${pct(totalFuel,fuelAvail)}% of budget) and the stove are already covered by what you ordered.</li>
+        <li>You have a can opener, which was the one hard gap in the equipment list.</li>
+        <li><b>Hygiene is now complete:</b> toilet paper, kitchen tidy bags, wipes, sanitiser and soap you already own.</li></ul></div>`
+    : `<div class="banner ok">Water covers the full 14 days at this level, including summer heat. No purchase needed.</div>`;
+}
+ws.addEventListener('input', renderBuy);
+
+// ---- household ----
+document.getElementById('hh_table').innerHTML =
+  '<thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>' +
+  HOUSEHOLD_STOCK.map(h=>{
+    const col = h.state==='ORDERED' ? 'var(--ok)' : h.state==='OWNED' ? 'var(--accent)' : 'var(--bad)';
+    return `<tr><td>${h.name}</td><td style="color:${col};font-weight:700">${h.state}</td><td style="color:#9aa79b">${h.note}</td></tr>`;
+  }).join('') + '</tbody>';
+
+// ---- safety ----
+document.getElementById('safety').innerHTML = `
+<b>Specific to Elias (2) and Sylvie (4)</b>
+<ul>
+<li><b>Grind the almonds.</b> Whole nuts are a choking hazard under 5. The plan labels them "ground" for this reason — crush them into the porridge.</li>
+<li><b>Corn chips are for the adults.</b> Hard, sharp edges are a choking risk at 2. Give Elias soft rice cakes softened in milk or soup instead.</li>
+<li><b>Cut, do not hand over.</b> Sultanas, crackers and bars should be broken small for Elias. No whole grapes, no whole nuts, no hard raw carrot.</li>
+<li><b>Watch the salt.</b> Tinned beans, soup mixes, salsa and chips are all high-sodium. Do not add salt to the children's portions, drain and rinse the tins where the plan allows, and keep the children's serves to the stated weights.</li>
+<li><b>Kids eat less than this plan assumes on a bad day.</b> The 2% overall surplus absorbs that; do not force it.</li>
+</ul>
+<b>Using the one burner</b>
+<ul>
+<li>Butane stoves go <b>outdoors only</b> — never in a closed room, garage or tent.</li>
+<li>Store cartridges cool, away from heat and ignition. Never seal one inside a tub.</li>
+<li>Use the absorption method everywhere: rice 1 : 2 water, pasta 1 : 1.8, lid on, lowest flame that keeps it simmering. That is what keeps cooking water at ~1 L a day.</li>
+<li>Never rinse tinned beans. The liquid is water you already own and flavour you cannot buy.</li>
+<li>Rehydrate nothing you do not have to. Soaking uses drinking water.</li>
+</ul>
+<b>Water discipline</b>
+<ul>
+<li>Wash up by scraping, then one small bowl of hot water for the whole sink — about ${STOCK.washL} L a day in this plan.</li>
+<li>Do not use the 12 L of soy and almond milk as a water substitute for drinking; it is food.</li>
+<li>The two 20 L collapsible containers hold water you buy, not water you find.</li>
+</ul>`;
+
+document.getElementById('foot').innerHTML = `
+Plan arithmetic: ${Math.round(totalKcal).toLocaleString()} kcal over 14 days against ${Math.round(needAll).toLocaleString()} needed
+(${pct(totalKcal,needAll)}%). Cooking water ${totalCookWater.toFixed(1)} L + drinking ${(drink*14).toFixed(1)} L +
+hygiene ${(hygiene*14).toFixed(1)} L = <b>${totalWater.toFixed(1)} L</b>. Burner time ${Math.round(totalFuel)} min of
+${Math.round(fuelAvail)} available.<br><br>
+Energy targets are adult maintenance estimates (Josh 2,600, Kristy 2,100) and age-based estimates for a 2-year-old (1,050) and a
+4-year-old (1,300) — real needs vary with activity, temperature and appetite. Ingredient energy values are typical per-100 g figures,
+not read from the packs. Several pack sizes were inferred from unit price and are still unconfirmed: bottle size (assumed 10 L),
+John West "Value" tuna count, muesli and granola bar counts, almonds and cracker pack weights.
+<b>If the water bottles are not 10 L, the water verdict changes and you should re-check it.</b>
+This is a planning aid, not medical or dietetic advice.`;
+
+renderWater(); renderBuy();
+</script>
+</body>
+</html>
