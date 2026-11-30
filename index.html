@@ -87,7 +87,7 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
 <div class="wrap">
 <header>
   <h1>Blackout Kitchen</h1>
-  <div class="sub">14 days · no power, no water, no gas from day&nbsp;0 · cooked on one butane burner</div>
+  <div class="sub">14 days · no power, no water, no gas from day&nbsp;0 · butane burner, Trangia on metho as backup</div>
   <div class="hh" id="hh"></div>
 </header>
 
@@ -100,6 +100,14 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
   <input type="range" id="ws" min="40" max="400" step="10">
   <div class="rowline"><span>12 × 10 L bottles + 6 × 8×1.5 L packs = 192 L</span><span id="wdays"></span></div>
 </div>
+
+<h2>The second heat source</h2>
+<div class="water-ctl" id="spiritctl">
+  <div class="rowline"><span>Methylated spirits on hand</span><b id="mlabel"></b></div>
+  <input type="range" id="ms" min="0" max="4000" step="250">
+  <div class="rowline"><span>Trangia spec: 100 mL ≈ 25 min burn · 1 L to the boil in ≈ 10 min</span><span id="mdays"></span></div>
+</div>
+<div id="spirit"></div>
 
 <h2>The 14 days</h2>
 <div id="days"></div>
@@ -247,13 +255,15 @@ const HOUSEHOLD_STOCK = [
   { name:'Two vehicles, both full (Mazda, RAV4)', state:'OWNED', note:'Phone charging, aircon refuge for the children, and two exit routes' },
   { name:'Long-life milk — plenty', state:'OWNED', note:'Removes the milk rationing limit and can substitute for drinking water in heat' },
   { name:'Water purification — charcoal filter + Vita Water', state:'CHECK', note:'Confirm the charcoal unit DISINFECTS. A jug-style charcoal filter improves taste only' },
+  { name:'Trangia spirit stove — one or two', state:'OWNED', note:'The second heat source. Runs on methylated spirits; 100 mL ≈ 25 min of flame per Trangia spec' },
+  { name:'Methylated spirits (metho)', state:'OWNED', note:'Fuel for the Trangia. Quantity to confirm — set it below' },
   { name:'Battery multiband radio', state:'OWNED', note:'Good multiband, battery powered' },
   { name:'Cash', state:'OWNED', note:'$300 — well above the $200 reserve' },
   { name:'3 × 80 L tubs + 2 × 20 L containers', state:'ORDERED', note:'Paid and collected' },
 ];
 // Supermarket water multipack: 8 x 1.5 L = 12 L for $6.60
 const PACK = { litres:12, price:6.60, label:'8 × 1.5 L pack' };
-const STOCK = { waterL:192, cartridges:12, cartG:220, gPerHour:180, hygieneL:1.0, washL:0.6 };
+const STOCK = { waterL:192, cartridges:12, cartG:220, gPerHour:180, hygieneL:1.0, washL:0.6, methoL:1.0 };
 const DRY = ['rice','pasta','oats','barley','split_peas','flour'];
 const kcalOf = (id,g)=>(ITEMS[id].kcal/100)*g;
 
@@ -313,7 +323,7 @@ document.getElementById('cards').innerHTML = `
   <div class="d">${Math.round(totalKcal).toLocaleString()} kcal planned vs ${Math.round(needAll).toLocaleString()} needed. Every ingredient fits inside what you actually ordered.</div></div>
 <div class="card" id="cwater"><div class="k">Water</div><div class="v" id="vw"></div><div class="d" id="dw"></div></div>
 <div class="card ok"><div class="k">Fuel</div><div class="v">${Math.round(totalFuel)} of ${Math.round(fuelAvail)} min</div>
-  <div class="d">12 × 220 g butane cartridges, Gasmate rated 180 g/h, less ~10% that will not empty. ${pct(totalFuel,fuelAvail)}% of budget used.</div></div>`;
+  <div class="d">12 × 220 g butane cartridges, Gasmate rated 180 g/h, less ~10% that will not empty. ${pct(totalFuel,fuelAvail)}% of budget used. The Trangia on metho is the backup — see below.</div></div>`;
 
 function waterState(L){
   const cookDays = L / (drink + hygiene + (totalCookWater/14));
@@ -359,6 +369,44 @@ function renderWater(){
 const ws = document.getElementById('ws');
 ws.value = STOCK.waterL;
 ws.addEventListener('input', renderWater);
+
+// ---- second heat source: Trangia spirit burner ----
+// Trangia's own figure: a burner filled to 2/3 (about 100 mL) burns for about 25 min.
+// A spirit burner is weaker than a 180 g/h butane jet, so the same pan takes longer:
+// the 1.8 below is an estimate, stated plainly rather than hidden.
+const SPIRIT = { mlPerBurn:100, minPerBurn:25, slowFactor:1.8 };
+const spiritNeed = totalFuel * SPIRIT.slowFactor;           // flame-minutes on a Trangia
+const methoNeeded = spiritNeed / SPIRIT.minPerBurn * SPIRIT.mlPerBurn;
+
+function renderSpirit(){
+  const L = +document.getElementById('ms').value / 1000;
+  const flame = L / SPIRIT.mlPerBurn * 1000 * SPIRIT.minPerBurn;
+  const butaneEq = flame / SPIRIT.slowFactor;
+  const days = butaneEq / totalFuel * 14;
+  const el = document.getElementById('spirit');
+  document.getElementById('mlabel').textContent = L.toFixed(2).replace(/.00$/,'') + ' L';
+  document.getElementById('mdays').textContent =
+    flame.toFixed(0) + ' min of flame · ' + days.toFixed(1) + ' days of cooking';
+  const full = methoNeeded / 1000;
+  if (days >= 13.5){
+    el.innerHTML = `<div class="banner ok"><b>The Trangia alone would cook the whole fortnight.</b><br>
+      ${L.toFixed(2)} L of metho is ${flame.toFixed(0)} minutes of flame, about ${butaneEq.toFixed(0)} butane-equivalent minutes
+      against the ${Math.round(totalFuel)} the plan needs. The butane becomes a convenience rather than a dependency.<br><br>
+      Check the fuel is at least 70% alcohol — below that a spirit burner will not run properly — and that it is <b>methylated spirit, not methanol</b>, which gives off toxic fumes.</div>`;
+  } else if (days >= 5){
+    el.innerHTML = `<div class="banner warn" style="background:#241f10;border:1px solid #6b5a24"><b>Enough to cover a serious gap, not the whole fortnight.</b><br>
+      ${L.toFixed(2)} L gives ${days.toFixed(1)} days of cooking. The full 14 days needs about ${full.toFixed(1)} L of metho — so a 2 L bottle plus a little, or two 1 L bottles.
+      Buy the extra before December; metho is cheap and keeps.</div>`;
+  } else {
+    el.innerHTML = `<div class="banner bad"><b>That will not carry you far.</b><br>
+      ${L.toFixed(2)} L gives ${days.toFixed(1)} days of cooking. This puts the butane back to being the only real heat source —
+      the single point of failure the plan was worried about. ${full.toFixed(1)} L of metho covers the fortnight.</div>`;
+  }
+}
+const ms = document.getElementById('ms');
+ms.value = Math.round(STOCK.methoL*1000);
+ms.addEventListener('input', renderSpirit);
+renderSpirit();
 
 // ---- day cards ----
 const fmt = (id,g) => g>=10 ? Math.round(g)+' '+(ITEMS[id].unit) : (Math.round(g*10)/10)+' '+ITEMS[id].unit;
@@ -465,7 +513,7 @@ const APSL = [
   { dim:'Shelf-stable food, water, household necessities', verdict:'MEETS', note:'14 days of food at 97.7% of assumed need, 192 L of water, and every hygiene line confirmed.' },
   { dim:'Essential medications', verdict:'UNCONFIRMED', note:'Named explicitly by APSL and by the NSW SES kit list. Still nothing on record. This is the highest-value five-minute task outstanding.' },
   { dim:'Rotate stored food through normal consumption', verdict:'NOT IN PLACE', note:'This was bought as a stock and will sit. Nothing sets a rotation schedule or an eat-by order. Soy milk and muesli bars are the shortest-dated and should be eaten first.' },
-  { dim:'Cooking without electricity or gas, safely', verdict:'PARTIAL', note:'One butane stove and 12 cartridges — 296 of ~792 usable minutes. That is a single point of failure: no confirmed second heat source if the stove dies. The 72-hour no-cook menu is the fallback.' },
+  { dim:'Cooking without electricity or gas, safely', verdict:'MEETS', note:'Two independent heat sources: butane (12 cartridges, 296 of ~792 usable minutes) and a Trangia spirit stove on metho. Both are outdoor-only and both are set out below. The 72-hour no-cook menu is the fallback if both fail.' },
   { dim:'Household emergency plan: comms, lighting, first aid, vulnerable members', verdict:'PARTIAL', note:'Lighting, first aid and the two children are well covered. There is no written household plan, no meeting point, and no contact list on paper.' },
   { dim:'Practical skills — food preservation, survival, emergency comms', verdict:'NOT ESTABLISHED', note:'The knowledge lives in this app, not in the household. APSL is explicit that capability matters more than stock, and it is right.' },
   { dim:'Community connections and Mutual Assistance', verdict:'NOT ADDRESSED', note:'The whole plan is household-only. APSL\'s central point — that a connected community outperforms an isolated well-stocked house — is the one recommendation nothing here engages with.' },
@@ -653,6 +701,15 @@ document.getElementById('safety').innerHTML = `
 <li><b>Cut, do not hand over.</b> Sultanas, crackers and bars should be broken small for Elias. No whole grapes, no whole nuts, no hard raw carrot.</li>
 <li><b>Watch the salt.</b> Tinned beans, soup mixes, salsa and chips are all high-sodium. Do not add salt to the children's portions, drain and rinse the tins where the plan allows, and keep the children's serves to the stated weights.</li>
 <li><b>Kids eat less than this plan assumes on a bad day — and that is margin, not a loss.</b> The plan already sits 2% under the household's notional requirement, so uneaten food is the only buffer there is. Nothing is gained by forcing the last spoonful.</li>
+</ul>
+<b>Metho and the Trangia</b>
+<ul>
+<li><b>Methylated spirits is poisonous and looks exactly like water or white wine.</b> With a 2-year-old and a 4-year-old in the house, never decant metho into a drink bottle, cup or jar — the classic accident. Keep it in its original container, labelled, out of reach.</li>
+<li><b>Never refuel a burner that is lit or still warm.</b> The flame is often invisible in daylight; pour when cold and outdoors, and wait.</li>
+<li><b>Outdoors only,</b> same as the butane stove. A spirit burner in a closed room produces carbon monoxide without the smell that would warn you.</li>
+<li><b>Use methylated spirit at 70% alcohol or better.</b> Methanol gives less soot but toxic fumes — Trangia's own guidance says avoid relying on it.</li>
+<li><b>It is the slow stove.</b> Expect roughly twice the cooking time of the butane jet, so put the rice on earlier rather than at the last minute.</li>
+<li><b>Two Trangias means two burners</b> — a spare wick assembly is the part that fails, and they cost very little.</li>
 </ul>
 <b>The car as a heat refuge</b>
 <ul>
