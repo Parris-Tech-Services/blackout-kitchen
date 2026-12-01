@@ -1,0 +1,8 @@
+# Butane storage safety correction — 1 December 2026
+
+Cool, dry, ventilated, child-secure, away from sun, heat, ignition and combustibles. BC100 manual prefers outdoors; indoor must comply with AS/NZS 1596. No site approved. Never airtight. SDS upper limit 50°C; exact label may be stricter; 40°C precaution only. If no suitable site, return fuel and use no-cook reserve.
+Do not use stove indoors. A hot shed, direct sun or occupied office is not automatically suitable. Restrict child access; arrange assessment or return intact fuel if no suitable site. No sealed tubs, refrigerators or ordinary closed cupboards. Ask Gasmate 1300 174 876 or request a free FRNSW home safety visit before buying expensive storage. For suspected leak, fire or dangerous overheating leave, avoid switches and ignition, call 000 from safety for active danger; do not handle suspect cartridges. This is not a site safety certificate. Current residential applicability of AS/NZS 1596:2026 unverified.
+
+Sources: https://www.gasmate.com.au/videos-blog/news-blog/gas-bottles-butane-cartridges-safety-tips ; https://extranet.hvac.com.au/_media/ims/sds/gasmate_butane_gas_refill_cannisters_01.04.2024.pdf ; https://media.bunnings.com.au/api/public/content/fa63b98fb3e5498c867584b5cea47a12?v=4f6d20f5 ; https://store.standards.org.au/product/as-nzs-1596-2026 ; https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/safety-visits
+
+Print as correction to older handbook.
